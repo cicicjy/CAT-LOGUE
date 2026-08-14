@@ -1,0 +1,90 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "102",
+  "name": "X-Eagle",
+  "version": "3.5.1",
+  "description": "Batch-save all media from X, Instagram and Xiaohongshu posts directly to Eagle, with the source URL.",
+  "permissions": [
+    "alarms",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://localhost:41595/*",
+    "http://127.0.0.1:41595/*",
+    "https://x.com/*",
+    "https://twitter.com/*",
+    "https://instagram.com/*",
+    "https://www.instagram.com/*",
+    "https://*.xiaohongshu.com/*"
+  ],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["page_hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://x.com/*", "https://twitter.com/*"],
+      "js": ["media_core.js", "ui_core.js", "content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://instagram.com/*", "https://www.instagram.com/*"],
+      "js": ["social_page_hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://instagram.com/*", "https://www.instagram.com/*"],
+      "js": ["instagram_core.js", "ui_core.js", "instagram_content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://*.xiaohongshu.com/*"],
+      "js": ["social_page_hook.js"],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": ["https://*.xiaohongshu.com/*"],
+      "js": ["xhs_core.js", "ui_core.js", "xhs_content.js"],
+      "css": ["content.css"],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "X-Eagle",
+    "default_icon": {
+      "16": "assets/icon16.png",
+      "32": "assets/icon32.png",
+      "48": "assets/icon48.png",
+      "128": "assets/icon128.png"
+    }
+  },
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/cat-success.png"],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "https://instagram.com/*",
+        "https://www.instagram.com/*",
+        "https://*.xiaohongshu.com/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>X-Eagle</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="popup">
+    <main class="popup-card">
+      <header class="popup-masthead">
+        <span class="popup-brand">X—EAGLE</span>
+        <span class="popup-edition">PERSONAL ARCHIVE / 03</span>
+      </header>
+
+      <section class="popup-cover" aria-label="X-Eagle">
+        <h1 class="popup-title">Everything to Eagle.</h1>
+        <p class="popup-note">Save media from X / IG / XHS.</p>
+
+        <figure class="popup-business-card" aria-hidden="true">
+          <svg class="popup-paperclip" viewBox="0 0 36 68" focusable="false">
+            <defs>
+              <linearGradient id="clip-metal" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#45454a"/>
+                <stop offset=".48" stop-color="#b8b8b3"/>
+                <stop offset="1" stop-color="#303035"/>
+              </linearGradient>
+            </defs>
+            <path d="M23 5c8 2 11 9 9 17l-8 30c-2 8-10 13-17 9-6-3-8-9-6-16l8-30c1-5 6-8 11-6 5 1 7 6 6 11l-8 29c-1 4-5 6-8 5-4-1-5-5-4-9l7-26" fill="none" stroke="url(#clip-metal)" stroke-width="3.6" stroke-linecap="round"/>
+          </svg>
+          <div class="popup-card-copy">
+            <span>PERSONAL MEDIA ARCHIVE</span>
+            <strong>X—EAGLE</strong>
+            <small>READY TO COLLECT</small>
+          </div>
+          <img src="assets/cat-success.png" alt="">
+        </figure>
+      </section>
+
+      <div id="connection" class="connection-line" data-state="checking" role="status">
+        <span class="connection-dot" aria-hidden="true"></span>
+        <span id="eagle">Checking Eagle…</span>
+      </div>
+
+      <div class="popup-actions">
+        <button id="settings" type="button">Open settings <span aria-hidden="true">→</span></button>
+        <button id="retry" class="secondary" type="button" hidden>Try again</button>
+      </div>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>
