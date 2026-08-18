@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "minimum_chrome_version": "102",
   "name": "X-Eagle",
-  "version": "3.5.1",
-  "description": "Batch-save all media from X, Instagram and Xiaohongshu posts directly to Eagle, with the source URL.",
+  "version": "3.6.11",
+  "description": "Save media from X, Instagram and Xiaohongshu posts directly to Eagle, with the source URL and inspiration folders.",
   "permissions": [
     "alarms",
     "storage"

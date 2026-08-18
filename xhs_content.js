@@ -90,7 +90,7 @@
     return Array.from(found.values());
   }
 
-  async function archive(post, button, root) {
+  async function archive(post, button, root, event) {
     const record = cache.get(post.noteId);
     const media = record && record.media.length ? record.media : fallbackMedia(root, post);
     if (!media.length) {
@@ -98,25 +98,8 @@
       XEagleUI.setButtonState(button, "error");
       return;
     }
-    XEagleUI.setButtonState(button, "busy");
-    try {
-      const result = await chrome.runtime.sendMessage({
-        type: "archive-post",
-        payload: { platform: "xiaohongshu", postId: post.noteId, website: post.website, media }
-      });
-      if (!result || !result.ok) throw new Error(result && result.message || "Could not save this media");
-      if (result.queued) {
-        XEagleUI.setButtonState(button, "error");
-        XEagleUI.toast("Eagle is unavailable. The import has been queued", false);
-      } else {
-        XEagleUI.setButtonState(button, "done");
-        XEagleUI.celebrate();
-        XEagleUI.toast("Saved to Eagle" + (result.count > 1 ? " · " + result.count + " items" : ""), true);
-      }
-    } catch (error) {
-      XEagleUI.setButtonState(button, "error");
-      XEagleUI.toast(error && error.message ? error.message : "Could not save this media", false);
-    }
+    const payload = { platform: "xiaohongshu", postId: post.noteId, website: post.website, media };
+    XEagleUI.startInspiration(payload, button, mediaContainer(root), event);
   }
 
   function cardForAnchor(anchor) {
@@ -297,7 +280,7 @@
       if (existing) existing.remove();
       const area = cardActionArea(card);
       if (!area) continue;
-      const button = XEagleUI.createIconButton((target) => archive(post, target, card), "x-eagle-xhs-card");
+      const button = XEagleUI.createIconButton((target, event) => archive(post, target, card, event), "x-eagle-xhs-card");
       button.dataset.noteId = post.noteId;
       insert(area, button);
     }
@@ -314,7 +297,7 @@
     if (existing) existing.remove();
     const area = detailActionArea(detail);
     if (!area) return;
-    const button = XEagleUI.createIconButton((target) => archive(post, target, detail), "x-eagle-xhs-detail");
+    const button = XEagleUI.createIconButton((target, event) => archive(post, target, detail, event), "x-eagle-xhs-detail");
     button.id = DETAIL_BUTTON_ID;
     button.dataset.noteId = post.noteId;
     insert(area, button);

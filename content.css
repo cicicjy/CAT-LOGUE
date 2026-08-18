@@ -161,6 +161,110 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
 }
 
+.x-eagle-inspiration {
+  position: fixed;
+  z-index: 2147483646;
+  width: 252px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .2);
+  border: 1px solid rgba(0, 0, 0, .12);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .1);
+  font: 500 13px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  color: #1a1a1a;
+  opacity: 0;
+  transform: translateY(4px) scale(.98);
+  animation: x-eagle-inspiration-in .16s ease both;
+  transition: background .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+
+.x-eagle-inspiration:hover {
+  background: rgba(255, 255, 255, .5);
+  border-color: rgba(0, 0, 0, .2);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
+}
+
+@keyframes x-eagle-inspiration-in {
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.x-eagle-inspiration-note {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid rgba(0, 0, 0, .22);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .8);
+  color: #1a1a1a;
+  font: 500 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  outline: none;
+}
+
+.x-eagle-inspiration-note::placeholder { color: rgba(26, 26, 26, .4); }
+.x-eagle-inspiration-note:focus { border-color: rgba(0, 0, 0, .55); background: rgba(255, 255, 255, .95); }
+
+.x-eagle-inspiration-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 9px;
+}
+
+.x-eagle-inspiration-cat {
+  appearance: none;
+  border: 1px solid rgba(0, 0, 0, .2);
+  border-radius: 999px;
+  padding: 6px 8px;
+  background: transparent;
+  color: rgba(26, 26, 26, .85);
+  font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+
+.x-eagle-inspiration-cat:hover { border-color: rgba(0, 0, 0, .45); background: rgba(0, 0, 0, .06); }
+
+.x-eagle-inspiration-cat.active {
+  border-color: #1a1a1a;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.x-eagle-inspiration-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.x-eagle-inspiration-actions button {
+  appearance: none;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
+}
+
+.x-eagle-inspiration-cancel {
+  border: 1px solid rgba(0, 0, 0, .28);
+  background: transparent;
+  color: rgba(26, 26, 26, .7);
+}
+
+.x-eagle-inspiration-cancel:hover { border-color: rgba(0, 0, 0, .55); background: rgba(0, 0, 0, .05); }
+
+.x-eagle-inspiration-ok {
+  border: 1px solid #1a1a1a;
+  background: #1a1a1a;
+  color: #fff;
+}
+
+.x-eagle-inspiration-ok:hover { background: #000; border-color: #000; }
+
 #x-eagle-toast[data-ok="false"] { background: rgba(135, 45, 36, .96); }
 #x-eagle-toast.visible { opacity: 1; transform: translate(-50%, 0); }
 

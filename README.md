@@ -13,6 +13,7 @@ X-Eagle adds a cat button to supported posts. One click sends every image or vid
 - Sends selected media only to Eagle running locally at `localhost:41595`.
 - Keeps retry tasks locally when Eagle is unavailable.
 - Requires the Eagle desktop app.
+- Instagram has an **inspiration flow**: the Eagle button opens a translucent panel pre-filled with the current playback time. Type what caught your eye and pick a category to save straight into that Eagle subfolder (auto-created); do nothing and the video is saved silently to the inspiration folder with the time as the annotation.
 
 Save only media you own or have permission to archive. X-Eagle does not bypass logins, paywalls, DRM, or access controls. It is not affiliated with X, Instagram, Meta, Xiaohongshu, or Eagle.
 
@@ -49,14 +50,27 @@ node test_service_worker.js
 - 图片优先选择原图或页面提供的最大尺寸。
 - 视频优先选择可用的最高画质 MP4。
 - 不经过 Chrome 下载，不产生本地下载副本，也不会弹出文件夹选择器。
-- 自动导入 Eagle 的“未分类”，不会创建任何 Eagle 文件夹。
+- 默认导入 Eagle 的“未分类”，不会创建任何 Eagle 文件夹（灵感模式除外，见下文）。
 - 原推文链接写入 Eagle 的“网址”字段。
-- 默认名称：`Untitled · Video/Image/GIF · 日期时间`。
+- 默认名称：`Untitled · Video/Image/GIF · 日期时间`；Instagram 灵感模式下标题直接用「时间 + 描述」，例如输入 `01:23 匹配剪辑` 会得到标题 `01：23 · 匹配剪辑`（未输入描述时为 `01：23 · Video`；名字里的冒号用全角，因为 Eagle 会删掉英文冒号）。
 - 多媒体帖子会追加 `1-4` 这样的序号。
 - X、Instagram 和小红书的猫头都直接进入帖子操作栏；小红书浏览列表也可直接一键保存。
 - Instagram 和小红书默认显示手绘线框猫头，顺利保存后原位变成真实猫脸。
 - 顺利保存后，页面右上角还会闪现透明背景猫咪 1.5 秒。
 - Eagle 没打开时会保留任务，每分钟重试。
+
+### 灵感模式（v3.6+，X / Instagram / 小红书通用）
+
+在 X、Instagram 或小红书点击猫头：
+
+- **视频 / 动图帖子**：点击的当下就立即保存并出现猫头反馈（按钮变猫头 + 右上角闪现猫咪），同时弹出黑白半透明面板作为 **3 秒"命名和整理"窗口**：
+  - 输入框自动预填**当前播放时间**（`分:秒`），可自由修改。
+  - 输入描述 + 点分类 + 「确认」→ 标题变成 `01：23 · 匹配剪辑`，备注写入描述，素材移入对应分类文件夹。
+  - 什么都不做（3 秒）→ 面板静默消失，素材保留默认保存：`🎬创意视频` 根目录、标题 `01：23 · Video`、备注为时间点。
+  - 「取消」/ `Esc` → **删除**刚保存的素材（不保留）。
+  - 鼠标移入面板暂停倒计时，移出恢复；一旦输入或选分类，必须点「确认」。
+- **纯图片帖子**：不弹面板，按原始默认行为直接保存（无分类、无备注）；保存后按钮变成实心猫头，**再点一次猫头 = 撤销**（删除刚保存的素材、猫头变回空壳），没有时间限制，再点又恢复保存（开关式）。
+- 素材自动打上 `剪辑灵感` 标签；主文件夹与分类子文件夹由插件自动创建（幂等），分类与关键词映射、主文件夹名称可在设置页修改。
 
 ## 更新安装
 

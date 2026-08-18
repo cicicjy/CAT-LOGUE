@@ -73,7 +73,7 @@
     return Array.from(found.values());
   }
 
-  async function archive(article, post, button) {
+  async function archive(article, post, button, event) {
     const record = cache.get(post.code);
     const media = record && record.media.length ? record.media : fallbackMedia(article);
     if (!media.length) {
@@ -81,25 +81,14 @@
       XEagleUI.setButtonState(button, "error");
       return;
     }
-    XEagleUI.setButtonState(button, "busy");
-    try {
-      const result = await chrome.runtime.sendMessage({
-        type: "archive-post",
-        payload: { platform: "instagram", postId: post.code, postType: post.type, website: post.website, media }
-      });
-      if (!result || !result.ok) throw new Error(result && result.message || "Could not save this media");
-      if (result.queued) {
-        XEagleUI.setButtonState(button, "error");
-        XEagleUI.toast("Eagle is unavailable. The import has been queued", false);
-      } else {
-        XEagleUI.setButtonState(button, "done");
-        XEagleUI.celebrate();
-        XEagleUI.toast("Saved to Eagle" + (result.count > 1 ? " · " + result.count + " items" : ""), true);
-      }
-    } catch (error) {
-      XEagleUI.setButtonState(button, "error");
-      XEagleUI.toast(error && error.message ? error.message : "Could not save this media", false);
-    }
+    const payload = {
+      platform: "instagram",
+      postId: post.code,
+      postType: post.type,
+      website: post.website,
+      media
+    };
+    XEagleUI.startInspiration(payload, button, article, event);
   }
 
   function labelOf(element) {
@@ -174,7 +163,7 @@
       if (existing) existing.remove();
       const area = findActionArea(article);
       if (!area) continue;
-      const button = XEagleUI.createIconButton((target) => archive(article, post, target), "x-eagle-instagram");
+      const button = XEagleUI.createIconButton((target, event) => archive(article, post, target, event), "x-eagle-instagram");
       button.dataset.postCode = post.code;
       insertButton(area, button);
     }

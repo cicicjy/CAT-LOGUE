@@ -43,4 +43,10 @@ assert.equal(button.disabled, true);
 assert.equal(button.title, "Refresh this page to reconnect X-Eagle");
 assert.doesNotMatch(button.innerHTML, /<img/);
 
+assert.equal(sandbox.XEagleUI.formatTime(0), "00:00");
+assert.equal(sandbox.XEagleUI.formatTime(3), "00:03");
+assert.equal(sandbox.XEagleUI.formatTime(83), "01:23");
+assert.equal(sandbox.XEagleUI.formatTime(3725), "62:05");
+assert.equal(sandbox.XEagleUI.formatTime(-5), "00:00");
+
 console.log("ui core tests: OK");
