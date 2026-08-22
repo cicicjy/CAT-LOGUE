@@ -12,6 +12,204 @@
     }
   }
 
+  // Custom pet support: users can replace the built-in cat with their own
+  // photo (set in the options page). Assets live in chrome.storage.local as
+  // data URLs (never uploaded anywhere): the transparent cutout (large/small),
+  // the per-platform silhouettes, and the legacy square images. The idle
+  // button icon is one of three styles: "cat" (built-in outline), "dog"
+  // (built-in dog outline), or "cutout" (the pet's platform-colored outline).
+  let petImagesPromise = null;
+
+  function getPetImages() {
+    if (petImagesPromise) return petImagesPromise;
+    try {
+      if (typeof chrome !== "undefined" && chrome.storage && chrome.storage.local) {
+        petImagesPromise = chrome.storage.local.get({
+          petCutoutSmall: "",
+          petCutoutLarge: "",
+          petSilhouettes: null,
+          petIconStyle: ""
+        });
+      } else {
+        petImagesPromise = Promise.resolve({ petCutoutSmall: "", petCutoutLarge: "", petSilhouettes: null, petIconStyle: "" });
+      }
+    } catch (_error) {
+      petImagesPromise = Promise.resolve({ petCutoutSmall: "", petCutoutLarge: "", petSilhouettes: null, petIconStyle: "" });
+    }
+    return petImagesPromise;
+  }
+
+  function platformKey(extraClass) {
+    const value = String(extraClass || "");
+    if (value.includes("x-eagle-x")) return "x";
+    if (value.includes("instagram")) return "instagram";
+    if (value.includes("xhs")) return "xiaohongshu";
+    return "";
+  }
+
+  // Resolves which idle icon the button shows: the pet's platform-colored
+  // cutout outline ("cutout" or unset) or the built-in default cat outline
+  // ("default"; legacy "cat"/"dog" values also fall back to the default cat).
+  function applyIdleIcon(outline, silhouette, pet, platform) {
+    if (!outline) return;
+    const style = pet.petIconStyle;
+    const showCutout = !!pet.petCutoutSmall && (style === "cutout" || !style);
+    if (showCutout) {
+      const src = pet.petSilhouettes && pet.petSilhouettes[platform];
+      silhouette.hidden = !src;
+      if (src) silhouette.src = src;
+      const currentSvg = outline.querySelector && outline.querySelector("svg");
+      if (currentSvg) currentSvg.style.display = "none";
+    } else {
+      silhouette.hidden = true;
+      const currentSvg = outline.querySelector && outline.querySelector("svg");
+      if (currentSvg) currentSvg.style.display = "";
+    }
+  }
+
+  function refreshPetButtons(pet) {
+    if (!document || !document.querySelectorAll) return;
+    const fallback = runtimeUrl("assets/cat-success.png");
+    for (const button of document.querySelectorAll("button.x-eagle-save")) {
+      const platform = platformKey(button.className);
+      const outline = button.querySelector && button.querySelector(".x-eagle-icon-outline");
+      const silhouette = button.querySelector && button.querySelector("img.x-eagle-icon-silhouette");
+      if (outline && silhouette) applyIdleIcon(outline, silhouette, pet, platform);
+      const real = button.querySelector && button.querySelector("img.x-eagle-icon-real");
+      if (real) {
+        real.src = pet.petCutoutSmall || fallback;
+        if (real.classList && real.classList.toggle) real.classList.toggle("x-eagle-pet", !!pet.petCutoutSmall);
+      }
+    }
+  }
+
+  function watchPetChanges() {
+    try {
+      if (typeof chrome === "undefined" || !chrome.storage || !chrome.storage.onChanged) return;
+      chrome.storage.onChanged.addListener((changes, area) => {
+        if (area !== "local" || !changes) return;
+        if (!(changes.petCutoutSmall || changes.petCutoutLarge || changes.petSilhouettes || changes.petIconStyle)) return;
+        petImagesPromise = null;
+        getPetImages().then(refreshPetButtons);
+      });
+    } catch (_error) {}
+  }
+  watchPetChanges();
+
+  // Full-screen cat rain, triggered from the popup (routed through the service
+  // worker): ~500 transparent pet cutouts fall over the whole page.
+  function catRain() {
+    getPetImages().then((pet) => {
+      const imageSrc = pet.petCutoutSmall;
+      if (!imageSrc) return;
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const overlay = document.createElement("div");
+      overlay.className = "x-cat-rain";
+      overlay.setAttribute("aria-hidden", "true");
+      const count = 500;
+      const viewportW = window.innerWidth || 1200;
+      const viewportH = window.innerHeight || 800;
+      const fragment = document.createDocumentFragment();
+      const drops = [];
+      const pickSize = () => {
+        const roll = Math.random();
+        if (roll < 0.4) return 16 + Math.random() * 44;
+        if (roll < 0.8) return 60 + Math.random() * 60;
+        return 120 + Math.random() * 80;
+      };
+      const waves = [
+        { delayMin: 0, delayMax: 900 },
+        { delayMin: 900, delayMax: 1900 },
+        { delayMin: 1900, delayMax: 2900 }
+      ];
+      const waveIndex = (i) => (i < 50 ? 0 : i < 400 ? 1 : 2);
+      const start = typeof performance !== "undefined" ? performance.now() : Date.now();
+      for (let i = 0; i < count; i += 1) {
+        const img = document.createElement("img");
+        img.className = "x-cat-rain-drop";
+        img.src = imageSrc;
+        img.alt = "";
+        const size = pickSize();
+        img.style.width = size.toFixed(1) + "px";
+        img.style.height = size.toFixed(1) + "px";
+        fragment.appendChild(img);
+        const wave = waves[waveIndex(i)];
+        drops.push({
+          el: img,
+          size,
+          x: Math.random() * viewportW,
+          y: -size - 30,
+          vx: (Math.random() * 2 - 1) * (0.4 + Math.random() * 1.2),
+          vy: 2 + Math.random() * 3,
+          rot: 0,
+          rotV: (Math.random() * 2 - 1) * (2 + Math.random() * 4),
+          gravity: 0.18 + Math.random() * 0.22,
+          landY: viewportH - size - 8 - Math.random() * 20,
+          start: start + wave.delayMin + Math.random() * (wave.delayMax - wave.delayMin),
+          started: false,
+          bounce: 0,
+          resting: false,
+          opacity: 0
+        });
+      }
+      overlay.appendChild(fragment);
+      document.documentElement.appendChild(overlay);
+      let allDoneAt = 0;
+      const FADE_MS = 600;
+      const frame = (t) => {
+        let allResting = true;
+        for (const d of drops) {
+          if (!d.started) {
+            if (t < d.start) { allResting = false; continue; }
+            d.started = true;
+          }
+          if (d.resting) continue;
+          d.opacity = Math.min(1, d.opacity + 0.1);
+          d.vy += d.gravity;
+          d.x += d.vx;
+          d.y += d.vy;
+          d.rot += d.rotV;
+          if (d.y >= d.landY) {
+            d.y = d.landY;
+            const maxBounce = d.size > 90 ? 2 : 1;
+            if (d.bounce < maxBounce) {
+              d.bounce += 1;
+              d.vy = -Math.abs(d.vy) * (0.24 + Math.random() * 0.12);
+              d.vx = (Math.random() * 2 - 1) * 1.8;
+              d.rotV = (Math.random() * 2 - 1) * 10;
+            } else {
+              d.resting = true;
+              d.vy = 0;
+              d.vx = 0;
+            }
+          }
+          d.el.style.transform = "translate(" + d.x.toFixed(1) + "px," + d.y.toFixed(1) + "px) rotate(" + d.rot.toFixed(1) + "deg)";
+          d.el.style.opacity = d.opacity;
+          if (!d.resting) allResting = false;
+        }
+        if (allResting) {
+          if (!allDoneAt) allDoneAt = t;
+          overlay.style.opacity = String(1 - Math.min(1, (t - allDoneAt) / FADE_MS));
+          if (t - allDoneAt >= FADE_MS) {
+            overlay.remove();
+            return;
+          }
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+
+  try {
+    chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+      if (message && message.type === "play-cat-rain") {
+        catRain();
+        sendResponse({ ok: true });
+      }
+    });
+  } catch (_error) {}
+
   function toast(message, ok) {
     let element = document.getElementById("x-eagle-toast");
     if (!element) {
@@ -26,18 +224,79 @@
     toast.timer = setTimeout(() => element.classList.remove("visible"), 2800);
   }
 
+  function playPop() {
+    try {
+      const url = runtimeUrl("assets/pop.mp3");
+      if (!url) return;
+      const audio = new Audio(url);
+      audio.volume = 0.8;
+      audio.play().catch(() => {});
+    } catch (_error) {}
+  }
+
+  // Measures the cutout's subject (alpha bounds) and sizes it to ~64% of the
+  // viewport (92% target shrunk by 30%), anchored to the top-right of the
+  // screen — the success cat pops in the top-right corner, not where the mouse
+  // is and not centered.
+  function sizeSuccessCat(cat, src) {
+    const probe = document.createElement("img");
+    probe.onload = () => {
+      try {
+        const canvas = document.createElement("canvas");
+        canvas.width = probe.naturalWidth;
+        canvas.height = probe.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.drawImage(probe, 0, 0);
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let minX = canvas.width;
+        let minY = canvas.height;
+        let maxX = -1;
+        let maxY = -1;
+        for (let y = 0; y < canvas.height; y += 1) {
+          for (let x = 0; x < canvas.width; x += 1) {
+            if (data[(y * canvas.width + x) * 4 + 3] > 30) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
+            }
+          }
+        }
+        if (maxX < 0) return;
+        const bw = maxX - minX + 1;
+        const bh = maxY - minY + 1;
+        const vw = window.innerWidth || 1200;
+        const vh = window.innerHeight || 800;
+        const scale = Math.min((vw * 0.92) / bw, (vh * 0.92) / bh) * 0.7; // 30% smaller
+        cat.style.width = Math.round(bw * scale) + "px";
+        cat.style.height = Math.round(bh * scale) + "px";
+        cat.style.top = "6px";
+        cat.style.right = "6px";
+        cat.style.left = "auto";
+      } catch (_error) {}
+    };
+    probe.src = src;
+  }
+
   function celebrate() {
     const previous = document.getElementById("x-eagle-success-cat");
     if (previous) previous.remove();
+    playPop();
     const catUrl = runtimeUrl("assets/cat-success.png");
-    if (!catUrl) return;
     const cat = document.createElement("img");
     cat.id = "x-eagle-success-cat";
-    cat.src = catUrl;
     cat.alt = "";
     cat.setAttribute("aria-hidden", "true");
-    document.documentElement.appendChild(cat);
-    setTimeout(() => cat.remove(), 1500);
+    getPetImages().then((pet) => {
+      const src = pet.petCutoutLarge || catUrl;
+      if (!src) return;
+      cat.src = src;
+      if (pet.petCutoutLarge && cat.classList && cat.classList.add) cat.classList.add("x-eagle-pet");
+      document.documentElement.appendChild(cat);
+      if (pet.petCutoutLarge) sizeSuccessCat(cat, src);
+      setTimeout(() => cat.remove(), 1500);
+    });
   }
 
   function setButtonState(button, state) {
@@ -73,8 +332,30 @@
     button.className = "x-eagle-save x-eagle-icon-only" + (extraClass ? " " + extraClass : "");
     button.title = "Save all media to Eagle";
     button.setAttribute("aria-label", "Save all media to Eagle");
-    button.innerHTML = '<span class="x-eagle-icon-outline">' + CAT_ICON + '</span>' +
-      (catUrl ? '<img class="x-eagle-icon-real" src="' + catUrl + '" alt="">' : "");
+    const real = document.createElement("img");
+    real.className = "x-eagle-icon-real";
+    real.alt = "";
+    // The idle icon: cat outline / dog outline / the pet's platform-colored
+    // cutout outline (choose in Settings).
+    const outline = document.createElement("span");
+    outline.className = "x-eagle-icon-outline";
+    outline.innerHTML = CAT_ICON;
+    const silhouette = document.createElement("img");
+    silhouette.className = "x-eagle-icon-silhouette";
+    silhouette.alt = "";
+    silhouette.hidden = true;
+    outline.appendChild(silhouette);
+    button.appendChild(outline);
+    const platform = platformKey(extraClass);
+    getPetImages().then((pet) => {
+      applyIdleIcon(outline, silhouette, pet, platform);
+      const src = pet.petCutoutSmall || catUrl;
+      if (src) {
+        real.src = src;
+        if (pet.petCutoutSmall && real.classList && real.classList.add) real.classList.add("x-eagle-pet");
+      }
+    });
+    button.appendChild(real);
     if (!catUrl) {
       button.disabled = true;
       button.title = "Refresh this page to reconnect X-Eagle";
@@ -108,10 +389,10 @@
 
   // Orchestrates the inspiration flow for a post:
   // - Image-only posts save immediately without the panel (original default).
-  // - Posts with video/GIF save immediately to the default inspiration folder
-  //   (button turns into the cat + corner cat right away), then the panel
-  //   opens as a 3-second "name and organize" step. Organizing applies the
-  //   note/category to the just-saved items; timeout keeps the default save;
+  // - Posts with video/GIF save immediately to Eagle's Unsorted area (button
+  //   turns into the cat + corner cat right away), then the panel opens as a
+  //   3-second "name and organize" step. Organizing applies the note and moves
+  //   the save into a recently-used folder; timeout keeps the Unsorted save;
   //   cancel deletes it.
   async function startInspiration(payload, button, container, event) {
     const media = Array.isArray(payload.media) ? payload.media : [];
@@ -133,7 +414,9 @@
       }
       const result = await sendToEagle(payload, button);
       if (!result || !result.ok) return;
-      if (button.dataset) button.dataset.pendingWebsite = payload.website || "";
+      // The undo toggle only applies to Eagle imports — a download has no
+      // Eagle item to discard.
+      if (!result.downloaded && button.dataset) button.dataset.pendingWebsite = payload.website || "";
       return;
     }
     const time = formatTime(currentVideoTime(container));
@@ -141,11 +424,9 @@
       ...payload,
       inspiration: true,
       time,
-      note: time,
-      category: "auto"
+      note: time
     }, button);
     if (!result || !result.token) return;
-    const settings = await chrome.storage.sync.get({ inspirationCategories: [] });
 
     // Clicking the Eagle button again while the panel is open cancels the
     // save (same as the 取消 button): deletes the item, flips the cat back.
@@ -160,9 +441,8 @@
       x: event && event.clientX,
       y: event && event.clientY,
       initialNote: time,
-      categories: settings.inspirationCategories,
       onClosed: detach,
-      onSubmit: (note, category) => safe(() => inspirationUpdate(result.token, note, category, media)),
+      onSubmit: (note, folderId) => safe(() => inspirationUpdate(result.token, note, folderId)),
       onCancel: () => {
         // Undo the save: delete the item and flip the button back to the
         // empty outline cat.
@@ -190,7 +470,13 @@
     try {
       const result = await chrome.runtime.sendMessage({ type: "archive-post", payload });
       if (!result || !result.ok) throw new Error(result && result.message || "Could not save this media");
-      if (result.queued) {
+      if (result.downloaded) {
+        // No-Eagle mode: media was downloaded instead of imported.
+        setButtonState(button, "done");
+        celebrate();
+        const failed = result.queued ? " · " + result.queued + " failed" : "";
+        toast("Downloaded" + (result.count > 1 ? " · " + result.count + " items" : "") + failed, true);
+      } else if (result.queued) {
         setButtonState(button, "error");
         toast("Eagle is unavailable. The import has been queued", false);
       } else {
@@ -206,21 +492,27 @@
     }
   }
 
+  // Reads Eagle's own recently-used folders (or the full tree) through the
+  // service worker — content scripts cannot reach localhost directly (CORS).
+  async function listFolders(recent) {
+    const result = await chrome.runtime.sendMessage({ type: "list-folders", recent: recent === true });
+    if (!result || !result.ok) throw new Error(result && result.message || "Could not read folders from Eagle");
+    return Array.isArray(result.data) ? result.data : [];
+  }
+
   // Inspiration quick-capture panel.
-  // A translucent card appears near the cursor with a note field (pre-filled
-  // with the current video time) and the category buttons laid out flat.
-  // The media is saved immediately when the Eagle button is clicked; this
-  // panel is the "name and organize" step. There is no visible countdown: if
-  // the user does not interact at all, `onTimeout` fires and the panel closes
-  // silently, keeping the default save. Typing or picking a category disables
-  // the silent timeout; saving then requires the explicit 确认 button (Enter).
-  // Esc / 取消 calls `onCancel`.
+  // The media is saved to Eagle's Unsorted area immediately when the Eagle
+  // button is clicked; this panel is the "name and organize" step. It shows
+  // Eagle's own recently-used folders (isRecent) so the user can move the
+  // save into a folder, with a lazily-loaded full folder tree behind the
+  // "全部文件夹" entry. No interaction within the window keeps the save in
+  // Unsorted; Esc / 取消 deletes it.
   function showInspirationPanel(options) {
     const timeoutMs = Number(options.timeoutMs) > 0 ? Number(options.timeoutMs) : 3000;
-    const categories = Array.isArray(options.categories) ? options.categories : [];
     let submitted = false;
     let interacted = false;
-    let activeCat = "auto";
+    let selectedFolderId = "";
+    let selectedFolderName = "";
     let timer = null;
 
     const panel = document.createElement("div");
@@ -229,13 +521,12 @@
     panel.innerHTML =
       '<input class="x-eagle-inspiration-note" type="text" autocomplete="off" maxlength="220" ' +
       'placeholder="手法 @ 时间点 · 为什么好" aria-label="吸引你的点（可选）">' +
-      '<div class="x-eagle-inspiration-grid">' +
-      '<button type="button" class="x-eagle-inspiration-cat active" data-cat="auto">自动分类</button>' +
-      categories.map((cat) => {
-        const name = String(cat && cat.name || "").trim();
-        return name ? '<button type="button" class="x-eagle-inspiration-cat" data-cat="' +
-          escapeHtml(name) + '">' + escapeHtml(name) + "</button>" : "";
-      }).join("") +
+      '<div class="x-eagle-inspiration-recents">' +
+      '<span class="x-eagle-inspiration-label">最近文件夹</span>' +
+      '<div class="x-eagle-inspiration-recents-grid" data-role="recents"></div>' +
+      '<span class="x-eagle-inspiration-empty" data-role="recents-loading">Reading your folders…</span>' +
+      '<button type="button" class="x-eagle-inspiration-more-toggle" data-role="toggle" hidden>全部文件夹</button>' +
+      '<div class="x-eagle-inspiration-tree" data-role="tree" hidden></div>' +
       "</div>" +
       '<div class="x-eagle-inspiration-actions">' +
       '<button type="button" class="x-eagle-inspiration-cancel" data-action="cancel">取消</button>' +
@@ -244,6 +535,10 @@
     document.documentElement.appendChild(panel);
 
     const input = panel.querySelector(".x-eagle-inspiration-note");
+    const recentsGrid = panel.querySelector('[data-role="recents"]');
+    const recentsLoading = panel.querySelector('[data-role="recents-loading"]');
+    const toggle = panel.querySelector('[data-role="toggle"]');
+    const treeBox = panel.querySelector('[data-role="tree"]');
     input.value = String(options.initialNote || "");
     input.focus();
     try { input.setSelectionRange(input.value.length, input.value.length); } catch (_error) {}
@@ -268,13 +563,13 @@
       silent && options.onTimeout && options.onTimeout();
     }
 
-    function finish(note, category) {
+    function finish(note, folderId) {
       if (submitted) return;
       submitted = true;
       if (timer) clearTimeout(timer);
       panel.remove();
       options.onClosed && options.onClosed();
-      options.onSubmit && options.onSubmit(String(note || ""), String(category || ""));
+      options.onSubmit && options.onSubmit(String(note || ""), String(folderId || ""));
     }
 
     function cancel() {
@@ -295,12 +590,112 @@
       timer = setTimeout(() => close(true), timeoutMs);
     }
 
-    function selectCategory(button) {
-      const cat = button && button.dataset && button.dataset.cat ? button.dataset.cat : "auto";
-      activeCat = cat;
-      for (const item of panel.querySelectorAll(".x-eagle-inspiration-cat")) {
-        item.classList.toggle("active", item === button);
+    function selectFolder(id, name, row) {
+      selectedFolderId = String(id || "");
+      selectedFolderName = String(name || "");
+      for (const el of panel.querySelectorAll(".x-eagle-inspiration-recent, .x-eagle-tree-row")) {
+        el.classList.toggle("active", el === row);
       }
+      interacted = true;
+      pauseTimer();
+    }
+
+    function renderRecents(folders) {
+      recentsGrid.innerHTML = "";
+      const visible = (Array.isArray(folders) ? folders : []).filter((folder) => folder && folder.name);
+      if (!visible.length) {
+        recentsGrid.innerHTML = '<span class="x-eagle-inspiration-empty">No recent folders yet</span>';
+        return;
+      }
+      for (const folder of visible) {
+        const name = String(folder.name).trim();
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "x-eagle-inspiration-recent" + (folder.id === selectedFolderId ? " active" : "");
+        button.title = name;
+        button.textContent = name;
+        button.addEventListener("click", () => selectFolder(folder.id, name, button));
+        recentsGrid.appendChild(button);
+      }
+    }
+
+    function buildTreeRow(folder, depth) {
+      const children = Array.isArray(folder && folder.children) ? folder.children : [];
+      const wrap = document.createElement("div");
+      const row = document.createElement("div");
+      row.className = "x-eagle-tree-row" + (folder.id === selectedFolderId ? " active" : "");
+      row.style.paddingLeft = (8 + depth * 14) + "px";
+      row.innerHTML =
+        '<span class="x-eagle-tree-caret' + (children.length ? "" : " leaf") + '">▸</span>' +
+        '<span class="x-eagle-tree-name">' + escapeHtml(folder.name || "") + "</span>";
+      row.addEventListener("click", () => selectFolder(folder.id, folder.name, row));
+      wrap.appendChild(row);
+      if (children.length) {
+        // All subfolders render expanded by default so nested folders are
+        // visible right away; the caret collapses/expands on demand.
+        const childBox = document.createElement("div");
+        childBox.className = "x-eagle-tree-children";
+        for (const child of children) childBox.appendChild(buildTreeRow(child, depth + 1));
+        row.classList.add("expanded");
+        const caret = row.querySelector(".x-eagle-tree-caret");
+        caret.addEventListener("click", (event) => {
+          event.stopPropagation();
+          childBox.hidden = !childBox.hidden;
+          row.classList.toggle("expanded", !childBox.hidden);
+        });
+        wrap.appendChild(childBox);
+      }
+      return wrap;
+    }
+
+    function renderTree(folders) {
+      treeBox.innerHTML = "";
+      for (const folder of Array.isArray(folders) ? folders : []) {
+        treeBox.appendChild(buildTreeRow(folder, 0));
+      }
+    }
+
+    function loadRecents() {
+      recentsLoading.hidden = false;
+      toggle.hidden = true;
+      treeBox.hidden = true;
+      listFolders(true)
+        .then((folders) => {
+          recentsLoading.hidden = true;
+          renderRecents(folders);
+          toggle.hidden = false;
+          requestAnimationFrame(position);
+        })
+        .catch(() => {
+          recentsLoading.textContent = "Couldn't read folders. Click to retry";
+          recentsLoading.addEventListener("click", () => {
+            recentsLoading.textContent = "Reading your folders…";
+            loadRecents();
+          });
+        });
+    }
+
+    function loadTree() {
+      if (treeBox.dataset.loading) return;
+      if (treeBox.dataset.loaded) {
+        treeBox.hidden = !treeBox.hidden;
+        requestAnimationFrame(position);
+        return;
+      }
+      treeBox.dataset.loading = "1";
+      treeBox.hidden = false;
+      treeBox.innerHTML = '<span class="x-eagle-inspiration-empty">Reading your folders…</span>';
+      listFolders(false)
+        .then((folders) => {
+          treeBox.dataset.loaded = "1";
+          delete treeBox.dataset.loading;
+          renderTree(folders);
+          requestAnimationFrame(position);
+        })
+        .catch(() => {
+          delete treeBox.dataset.loading;
+          treeBox.innerHTML = '<span class="x-eagle-inspiration-empty">Couldn\'t read folders.</span>';
+        });
     }
 
     input.addEventListener("input", () => {
@@ -312,14 +707,15 @@
     panel.addEventListener("click", (event) => {
       const target = event.target && event.target.closest ? event.target.closest("button") : null;
       if (!target) return;
-      if (target.classList.contains("x-eagle-inspiration-cat")) {
+      if (target.dataset && target.dataset.role === "toggle") {
         interacted = true;
         pauseTimer();
-        selectCategory(target);
+        loadTree();
         return;
       }
+      if (target.classList.contains("x-eagle-inspiration-recent")) return; // own listener
       if (target.dataset && target.dataset.action === "confirm") {
-        finish(input.value, activeCat);
+        finish(input.value, selectedFolderId);
         return;
       }
       if (target.dataset && target.dataset.action === "cancel") {
@@ -332,15 +728,16 @@
         cancel();
       } else if (event.key === "Enter") {
         event.preventDefault();
-        finish(input.value, activeCat);
+        finish(input.value, selectedFolderId);
       }
     });
 
     // Silent fallback: no interaction at all within the window -> keep the
-    // default save and close. Moving the mouse into the panel pauses the
+    // save in Unsorted and close. Moving the mouse into the panel pauses the
     // countdown; leaving it resumes a fresh one until the user interacts.
     resumeTimer();
     requestAnimationFrame(position);
+    loadRecents();
     return { close: cancel };
   }
 
@@ -350,10 +747,10 @@
     return result;
   }
 
-  // Apply the user's note and chosen category to the items that were just
-  // saved (located by `token`).
-  async function inspirationUpdate(token, note, category, media) {
-    return inspirationMessage("inspiration-update", { token, note, category, media });
+  // Apply the user's note and chosen folder to the items that were just
+  // saved (located by `token`). An empty folderId keeps them in Unsorted.
+  async function inspirationUpdate(token, note, folderId) {
+    return inspirationMessage("inspiration-update", { token, note, folderId: folderId || "" });
   }
 
   // The user cancelled: delete the items that were just saved.

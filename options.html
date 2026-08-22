@@ -27,16 +27,41 @@
       </header>
 
       <form id="form">
-        <div class="form-label">Archive route</div>
+        <div class="form-label">Saving</div>
         <div class="fixed-target route-card">
-          <span>Method</span>
+          <span>With Eagle</span>
           <strong>Media URL → Eagle</strong>
-          <small>No Chrome download and no folder dialog.</small>
+          <small>Every save goes to Eagle with its source URL. Nothing is downloaded.</small>
         </div>
-        <div class="fixed-target target-card">
-          <span>Destination</span>
-          <strong>Unsorted</strong>
-          <small>No Eagle folder is created or selected.</small>
+        <div class="download-card">
+          <p class="download-intro">When Eagle isn't running, clicking the cat will:</p>
+          <div class="download-options">
+            <label class="download-option" data-value="folder">
+              <input type="radio" name="noEagle" value="folder" checked>
+              <span class="download-option-body">
+                <span class="download-option-title">Save to a folder</span>
+                <span class="download-option-desc">Pick one folder once — every download lands there.</span>
+              </span>
+            </label>
+            <label class="download-option" data-value="ask">
+              <input type="radio" name="noEagle" value="ask">
+              <span class="download-option-body">
+                <span class="download-option-title">Ask me each time</span>
+                <span class="download-option-desc">Every click opens the system “save as” dialog.</span>
+              </span>
+            </label>
+            <label class="download-option" data-value="queue">
+              <input type="radio" name="noEagle" value="queue">
+              <span class="download-option-body">
+                <span class="download-option-title">Wait for Eagle</span>
+                <span class="download-option-desc">Clicks queue up and import automatically when Eagle is back.</span>
+              </span>
+            </label>
+          </div>
+          <div class="download-folder" id="downloadFolderRow" hidden>
+            <button type="button" class="secondary" id="pickFolder">Choose folder…</button>
+            <span class="download-folder-name" id="folderName">No folder chosen yet — files fall back to your Downloads folder.</span>
+          </div>
         </div>
         <div class="form-label">File details</div>
         <label>
@@ -49,21 +74,61 @@
           <input id="tags" type="text">
           <small>Separate tags with commas.</small>
         </label>
-        <label>
-          <span>Inspiration folder</span>
-          <input id="inspirationFolder" type="text">
-          <small>The main folder for inspiration saves on Instagram. Subfolders are created automatically.</small>
-        </label>
-        <label>
-          <span>Inspiration categories</span>
-          <textarea id="inspirationCategories" rows="9" spellcheck="false"></textarea>
-          <small>One category per line: <b>name: keyword, keyword</b>. When you leave the folder on auto, the note text is matched against these keywords.</small>
-        </label>
         <div class="actions">
           <button type="submit">Save changes</button>
           <span id="saved" role="status"></span>
         </div>
       </form>
+
+      <section class="pet-section">
+        <div class="form-label">Your pet</div>
+        <div class="pet-card">
+          <div class="pet-preview">
+            <img id="petPreview" src="assets/cat-success.png" alt="Current pet">
+          </div>
+          <div class="pet-copy">
+            <p>Replace the cat with your own pet. It becomes the button icon, the toolbar icon and the success animation.</p>
+            <div class="pet-actions">
+              <button type="button" id="petUpload">Upload a photo</button>
+              <button type="button" class="secondary" id="petEdit" hidden>Edit cutout</button>
+              <button type="button" class="secondary" id="petReset">Restore default cat</button>
+            </div>
+            <div class="pet-settings">
+              <div class="pet-setting-block" id="petStyleBlock" hidden>
+                <span class="pet-setting-label">Button icon</span>
+                <div class="pet-style-options">
+                  <button type="button" class="pet-style-option" data-style="cutout">
+                    <span class="pet-style-preview pet-style-preview-cutout" data-preview="cutout">
+                      <img id="petStyleCutoutPreview" alt="">
+                      <img id="petStyleCutoutPreviewIg" alt="">
+                      <img id="petStyleCutoutPreviewXhs" alt="">
+                    </span>
+                    <span>Your pet</span>
+                  </button>
+                  <button type="button" class="pet-style-option" data-style="default">
+                    <span class="pet-style-preview" data-preview="default"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.3 9.5 5 4.2c.1-.6.7-.8 1.2-.4l3.2 2.4c1.4-.5 3.1-.5 4.6.1l3.9-2.8c.5-.4 1.2-.1 1.2.6l.7 5.8c.7 1.2.9 2.7.6 4.2-.8 4-4 6.2-8.9 6-4.7-.1-8-2.9-8.1-6.8 0-1.4.2-2.7.9-3.8Z"/></svg></span>
+                    <span>Default</span>
+                  </button>
+                </div>
+              </div>
+              <div class="pet-setting-block">
+                <span class="pet-setting-label">Toolbar icon size</span>
+                <div class="pet-icon-row" id="petIconRow" hidden>
+                  <div class="pet-icon-preview">
+                    <img id="petIconPreview" alt="Toolbar icon preview">
+                  </div>
+                  <label class="pet-icon-scale">
+                    <span>Size</span>
+                    <input id="petIconScale" type="range" min="80" max="100" step="1" value="90">
+                  </label>
+                </div>
+              </div>
+            </div>
+            <small>Processed and stored only on this device. Nothing is uploaded.</small>
+          </div>
+        </div>
+        <input type="file" id="petFile" accept="image/*" hidden>
+      </section>
 
       <section class="notes-grid">
         <article>
@@ -79,10 +144,57 @@
         <article>
           <span class="note-number">03</span>
           <h2>Inspiration flow</h2>
-          <p>On Instagram, the Eagle button opens a translucent panel near the cursor. It pre-fills the current playback time; type what caught your eye and pick a folder, or simply do nothing and it saves silently to the inspiration folder with the time as the note.</p>
+          <p>On video posts, the Eagle button opens a translucent panel near the cursor. The media is saved to Eagle's Unsorted area right away; type what caught your eye and pick one of your recently-used folders to move it there, or simply do nothing and it stays in Unsorted with the time as the note.</p>
         </article>
       </section>
     </main>
+
+    <!-- Cutout editor modal -->
+    <div class="x-cut-modal" id="cutModal" hidden role="dialog" aria-modal="true" aria-labelledby="cutModalTitle">
+      <div class="x-cut-modal-card" tabindex="-1">
+        <header class="x-cut-modal-head">
+          <div>
+            <p class="kicker" id="cutModalTitle">Your pet · Cutout</p>
+            <h2>Remove the background.</h2>
+          </div>
+          <span class="x-cut-hint" id="cutHint">Click a background area to erase it</span>
+        </header>
+        <div class="x-cut-toolbar">
+          <button type="button" class="x-cut-tool" data-tool="ai">AI cut</button>
+          <button type="button" class="x-cut-tool" data-tool="auto">Auto cut</button>
+          <button type="button" class="x-cut-tool active" data-tool="wand">Magic wand</button>
+          <button type="button" class="x-cut-tool" data-tool="erase">Erase</button>
+          <button type="button" class="x-cut-tool" data-tool="restore">Restore</button>
+          <label class="x-cut-size">
+            <span>Brush</span>
+            <input id="cutBrushSize" type="range" min="6" max="90" step="1" value="26">
+          </label>
+          <label class="x-cut-size">
+            <span>Tolerance</span>
+            <input id="cutTolerance" type="range" min="8" max="120" step="2" value="48">
+          </label>
+          <label class="x-cut-size">
+            <span>Zoom</span>
+            <input id="cutZoom" type="range" min="100" max="300" step="10" value="100">
+          </label>
+          <button type="button" class="x-cut-tool" data-tool="undo">Undo</button>
+          <button type="button" class="x-cut-tool" data-tool="reset">Reset</button>
+        </div>
+        <div class="x-cut-stage">
+          <canvas id="cutCanvas" width="640" height="640"></canvas>
+        </div>
+        <footer class="x-cut-foot">
+          <span class="x-cut-note">For perfect edges, upload a transparent PNG instead.</span>
+          <div class="x-cut-actions">
+            <button type="button" class="secondary" id="cutCancel">Cancel</button>
+            <button type="button" id="cutUse">Use this cutout</button>
+          </div>
+        </footer>
+      </div>
+    </div>
+
+    <script src="lib/ort.min.js"></script>
+    <script src="pet_core.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

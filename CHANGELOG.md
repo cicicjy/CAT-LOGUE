@@ -1,5 +1,38 @@
 # Changelog
 
+## 3.9.0 — 2026-08-19
+
+- **No-Eagle download mode**: when Eagle isn't running, clicking the cat downloads the post's media instead of failing. Settings now ask one question — "When Eagle isn't running, clicking the cat will:" — with three clear choices: **Save to a folder** (default), **Ask me each time**, or **Wait for Eagle** (the old queue behavior). In download mode the save is basic: a "Downloaded" toast and the cat-rain celebration, no inspiration panel, no queue.
+- **Download destination**: "Save to a folder" uses a directory you choose once in Settings (File System Access picker, stored locally), so files land in one predictable place; "Ask me each time" opens the system save-as dialog; if no folder was ever chosen, downloads fall back to the Chrome Downloads folder (files go under `X-Eagle/`). If the chosen folder is unavailable after a browser restart, saves gracefully fall back to the Chrome Downloads folder too.
+- **Button icon style picker**: after adding a custom pet, choose between two previewed idle-button styles in Settings — **Your pet** (the pet's platform-colored cutout outline) or **Default** (the built-in cat outline). Legacy `cat` and `dog` setting values fall back to Default.
+- **Pop sound**: a "pop" sound effect plays whenever a save succeeds and the corner cat appears (user-supplied pop.mp3 bundled in the extension).
+- **Upload and AI cut are one flow**: uploading a photo opens the cutout editor directly (no separate crop step); the photo is fitted to the canvas so the smallest view never crops it.
+- **All-folders tree expands by default**: subfolders are rendered visible immediately (caret still collapses/expands).
+- Cat rain tuned: sizes 16-200px (40% small, 40% medium, 20% big), three rhythmic waves (~10% in second 1, ~70% in second 2, ~20% in second 3), covering the full screen edge to edge with a bounce at the bottom.
+- **Cat rain celebration**: ~500 transparent pet cutouts rain down across the screen for ~3 seconds after a pet cutout is saved.
+- The crop zoom now starts at "fit" (object-fit: contain): the smallest zoom shows the full original photo instead of cropping it; zooming in crops as before.
+- **AI cut (local segmentation)**: a new "AI cut" button in the cutout editor runs U2-Net (u2netp) locally through onnxruntime-web — one click separates the subject from complex backgrounds with soft alpha edges, far better than color-based auto cut. The ~4.5 MB model downloads once from a CDN on first use and is cached (Cache API) for offline reuse; the WASM runtime is single-threaded (no cross-origin isolation needed). Edge refinement with the erase/restore brushes is still available.
+- Fixed "Use this photo" doing nothing: the crop modal cleared the image source before the cutout editor used it (drawImage(null) threw in a real canvas).
+- Auto cut now runs immediately from the four corners and shows a hint when no solid background is found; the magic-wand tool erases a clicked color region directly.
+- **Full custom pet kit (cutout)**: upload any photo, remove the background locally (AI/click-to-erase flood fill + erase/restore brushes + undo, or upload a transparent PNG to skip the editor), and the transparent cutout replaces the cat everywhere:
+  - the **toolbar icon** (extension icon, regenerated at 16/32/48/128 with a size slider for a harmonious fit with other extensions),
+  - the **button's idle icon** (a platform-colored solid silhouette of your pet — grey on X, black on Instagram, grey on Xiaohongshu),
+  - the button's hover/success image, the success animation, the popup card, and the Settings preview.
+- All processing and storage stay on-device (`chrome.storage.local`); nothing is uploaded; restore the default cat anytime.
+
+## 3.8.0 — 2026-08-18
+
+- **Inspiration saves land in Eagle's Unsorted area by default** and no folder is ever created automatically. The Settings folder/category configuration is gone (legacy values are cleared on update).
+- **The panel now picks Eagle's own recently-used folders**: after clicking the cat on a video post, the panel shows the 6 most recently used folders (Eagle's `isRecent` data — it follows your behavior inside Eagle), with a lazily-loaded "全部文件夹" tree behind it. Choosing one moves the just-saved media there via a single Eagle item update; doing nothing keeps the save in Unsorted with the time as the note.
+- **Removed the re-import + trash organize step** (and with it the duplicate-dialog data-loss edge case): moving media into a folder is now a direct `folders` update.
+- Smart-folder reference tab in Settings removed together with the folder picker (smart folders were never a valid save destination).
+
+## 3.7.0 — 2026-08-18
+
+- **Choose your own Eagle folder**: the Settings page can now read your actual Eagle library folders ("Choose from my Eagle…"). Pick the inspiration folder from a live folder tree instead of typing the name; the worker keeps resolving folder names at import time, so nothing else changes.
+- **Smart folders are shown for reference only**: a second tab lists your Eagle smart folders, with a notice that they are saved searches and can't be a save destination (items would land in Unsorted and only appear if they match the rules). Tested against Eagle 4.0.0.
+- **Your own pet**: upload a photo in Settings, frame it with a fixed square crop (drag to pan, scroll or slider to zoom), and the pet replaces the cat on the Eagle button, the success animation, the popup card, and the Settings mark. Everything is processed and stored locally in `chrome.storage.local` — nothing is uploaded. Restore the built-in cat anytime; already-open pages pick the change up immediately via `storage.onChanged`.
+
 ## 3.6.10 — 2026-08-17
 
 - Fixed a data-loss risk in the organize step: Eagle deduplicates identical media (by content fingerprint), so re-importing the same URL into a category folder could be silently skipped while the original was already trashed. The worker now re-imports first, verifies the item actually landed in the target folder, and only then trashes the original. If the user skips Eagle's duplicate dialog, the original is kept.

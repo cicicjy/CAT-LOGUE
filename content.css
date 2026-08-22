@@ -35,6 +35,10 @@
   line-height: 0;
 }
 
+/* Host pages (X, Instagram, Xiaohongshu) often override the browser's default
+   [hidden] styling, so enforce it on our injected elements. */
+[hidden] { display: none !important; }
+
 .x-eagle-icon-outline {
   display: inline-flex;
   width: 24px;
@@ -49,6 +53,20 @@
   width: 29px;
   height: 29px;
   max-width: none;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* Custom pet: the transparent cutout is shown directly (no circular mask,
+   so ears/whiskers are never clipped). */
+.x-eagle-icon-real.x-eagle-pet { object-fit: contain; }
+#x-eagle-success-cat.x-eagle-pet { object-fit: contain; }
+
+/* Platform-colored pet silhouette replaces the idle cat outline. */
+.x-eagle-icon-silhouette {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   pointer-events: none;
 }
@@ -164,7 +182,9 @@
 .x-eagle-inspiration {
   position: fixed;
   z-index: 2147483646;
-  width: 252px;
+  width: 284px;
+  max-height: min(560px, calc(100vh - 40px));
+  overflow-y: auto;
   padding: 10px;
   border-radius: 14px;
   background: rgba(255, 255, 255, .2);
@@ -206,31 +226,116 @@
 .x-eagle-inspiration-note::placeholder { color: rgba(26, 26, 26, .4); }
 .x-eagle-inspiration-note:focus { border-color: rgba(0, 0, 0, .55); background: rgba(255, 255, 255, .95); }
 
-.x-eagle-inspiration-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 6px;
-  margin-top: 9px;
+.x-eagle-inspiration-recents { margin-top: 9px; }
+
+.x-eagle-inspiration-label {
+  display: block;
+  margin: 2px 2px 6px;
+  color: rgba(26, 26, 26, .55);
+  font: 600 10px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  letter-spacing: .04em;
 }
 
-.x-eagle-inspiration-cat {
+.x-eagle-inspiration-recents-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.x-eagle-inspiration-recent {
   appearance: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   border: 1px solid rgba(0, 0, 0, .2);
   border-radius: 999px;
-  padding: 6px 8px;
+  padding: 6px 9px;
   background: transparent;
   color: rgba(26, 26, 26, .85);
-  font: 500 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  font: 500 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
   cursor: pointer;
   transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 
-.x-eagle-inspiration-cat:hover { border-color: rgba(0, 0, 0, .45); background: rgba(0, 0, 0, .06); }
+.x-eagle-inspiration-recent:hover { border-color: rgba(0, 0, 0, .45); background: rgba(0, 0, 0, .06); }
 
-.x-eagle-inspiration-cat.active {
+.x-eagle-inspiration-recent.active {
   border-color: #1a1a1a;
   background: #1a1a1a;
   color: #fff;
+}
+
+.x-eagle-inspiration-empty {
+  display: block;
+  padding: 4px 2px;
+  color: rgba(26, 26, 26, .45);
+  font: 500 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+}
+
+.x-eagle-inspiration-more-toggle {
+  appearance: none;
+  margin-top: 7px;
+  border: 0;
+  background: transparent;
+  padding: 4px 2px;
+  color: rgba(26, 26, 26, .65);
+  font: 600 11px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+  cursor: pointer;
+}
+
+.x-eagle-inspiration-more-toggle:hover { color: #1a1a1a; }
+
+.x-eagle-inspiration-tree {
+  margin-top: 6px;
+  max-height: 200px;
+  overflow-y: auto;
+  border: 1px solid rgba(0, 0, 0, .14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .7);
+  padding: 4px;
+}
+
+.x-eagle-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.x-eagle-tree-row:hover { background: rgba(0, 0, 0, .06); }
+.x-eagle-tree-row.active { background: #1a1a1a; color: #fff; }
+
+.x-eagle-tree-caret {
+  width: 12px;
+  flex: 0 0 12px;
+  color: rgba(26, 26, 26, .55);
+  font-size: 10px;
+  line-height: 1;
+  text-align: center;
+  transition: transform .12s ease;
+}
+
+.x-eagle-tree-row.expanded > .x-eagle-tree-caret { transform: rotate(90deg); }
+.x-eagle-tree-caret.leaf { visibility: hidden; }
+.x-eagle-tree-row.active .x-eagle-tree-caret { color: rgba(255, 255, 255, .7); }
+
+.x-eagle-tree-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+}
+
+.x-eagle-tree-children {
+  margin-left: 6px;
+  padding-left: 10px;
+  border-left: 1px dashed rgba(0, 0, 0, .18);
 }
 
 .x-eagle-inspiration-actions {
@@ -270,8 +375,8 @@
 
 #x-eagle-success-cat {
   position: fixed;
-  top: 18px;
-  right: 22px;
+  top: 6px;
+  right: 6px;
   z-index: 2147483647;
   width: 132px;
   height: 132px;
@@ -284,6 +389,18 @@
   pointer-events: none;
   filter: drop-shadow(0 6px 14px rgba(45, 28, 14, .2));
   animation: x-eagle-success-cat 1500ms cubic-bezier(.2, .8, .2, 1) both;
+}
+
+/* A custom pet cutout is sized dynamically (width/height set inline by the
+   content script) and pinned to the top-right corner of the screen. */
+#x-eagle-success-cat.x-eagle-pet {
+  top: 6px;
+  right: 6px;
+  left: auto;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
 }
 
 @keyframes x-eagle-success-cat {
@@ -301,4 +418,22 @@
 @keyframes x-eagle-success-cat-fade {
   0%, 100% { opacity: 0; }
   12%, 78% { opacity: 1; }
+}
+
+/* Full-screen cat rain (popup-triggered celebration) */
+.x-cat-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.x-cat-rain-drop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  object-fit: contain;
+  opacity: 0;
+  will-change: transform, opacity;
 }

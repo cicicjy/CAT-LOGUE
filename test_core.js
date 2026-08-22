@@ -35,13 +35,15 @@ const popup = fs.readFileSync(require.resolve("./popup.html"), "utf8");
 const optionsPage = fs.readFileSync(require.resolve("./options.html"), "utf8");
 const interfaceStyles = fs.readFileSync(require.resolve("./styles.css"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(require.resolve("./manifest.json"), "utf8"));
-assert.doesNotMatch(serviceWorker, /chrome\.downloads/);
 assert.doesNotMatch(serviceWorker, /Media Harvest/);
-assert.equal(manifest.version, "3.6.11");
+assert.equal(manifest.version, "3.9.0");
 assert.equal(manifest.name, "X-Eagle");
 assert.equal(manifest.action.default_title, "X-Eagle");
 assert.equal(manifest.content_scripts.length, 6);
-assert.equal(manifest.permissions.includes("downloads"), false);
+assert.equal(manifest.permissions.includes("downloads"), true, "no-Eagle download mode needs the downloads permission");
+assert.match(serviceWorker, /chrome\.downloads\.download/);
+assert.match(serviceWorker, /eagleReachable\(\)/);
+assert.match(serviceWorker, /showDirectoryPicker|saveDirHandle\(\)/);
 assert.match(contentScript, /startInspiration/);
 assert.match(contentScript, /createIconButton/);
 assert.match(contentStyles, /\.x-eagle-x/);
@@ -82,5 +84,13 @@ assert.match(interfaceStyles, /Helvetica Neue/);
 assert.match(interfaceStyles, /Georgia/);
 assert.equal(fs.existsSync(require.resolve("./assets/cat-success.png")), true);
 assert.equal(fs.existsSync(require.resolve("./assets/icon16.png")), true);
+
+// The cutout editor routes every editing-canvas mutation through cutMutate,
+// which always re-renders the display canvas. This guards against the
+// "edited without redrawing" class of bugs.
+const optionsJs = fs.readFileSync(require.resolve("./options.js"), "utf8");
+assert.ok((optionsJs.match(/cutMutate\(/g) || []).length >= 6, "editing mutations go through cutMutate");
+assert.doesNotMatch(optionsJs, /cutCtx\.putImageData\([^;]+\);\s*\n\s*cutRender\(\)/, "no manual render-after-putImageData pattern");
+assert.match(optionsJs, /function cutMutate\(operation, push\) \{/, "cutMutate exists");
 
 console.log("core tests: OK");
