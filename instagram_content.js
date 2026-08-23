@@ -106,6 +106,18 @@
     return child && child.parentElement === container ? child : null;
   }
 
+  function mirrorNativeAction(button, nativeAction) {
+    if (!button || !nativeAction || !nativeAction.getBoundingClientRect) return;
+    const slot = nativeAction.getBoundingClientRect();
+    const icon = nativeAction.querySelector && nativeAction.querySelector("svg");
+    const iconRect = icon && icon.getBoundingClientRect ? icon.getBoundingClientRect() : null;
+    if (slot.width >= 28 && slot.width <= 64) button.style.setProperty("--x-eagle-native-action-width", Math.round(slot.width) + "px");
+    if (slot.height >= 28 && slot.height <= 64) button.style.setProperty("--x-eagle-native-action-height", Math.round(slot.height) + "px");
+    if (iconRect && iconRect.width >= 18 && iconRect.width <= 36) {
+      button.style.setProperty("--x-eagle-native-icon-size", Math.round(iconRect.width) + "px");
+    }
+  }
+
   function sectionScore(section) {
     const labels = Array.from(section.querySelectorAll("[aria-label], [title]"))
       .map(labelOf).join(" ");
@@ -144,12 +156,26 @@
         group.className = "x-eagle-instagram-actions-right";
         area.container.insertBefore(group, area.before);
       }
-      group.insertBefore(button, group.firstChild);
+      const bookmarkMarker = findLabeled(group, /save|remove|收藏/i);
+      const groupedBookmark = bookmarkMarker && directChild(group, bookmarkMarker);
+      const nativeBookmark = area.before !== group ? area.before : groupedBookmark;
+      mirrorNativeAction(button, nativeBookmark);
+      // Native bookmark moves one slot left; the cat takes the original
+      // rightmost bookmark slot. Do not append nodes that are already in the
+      // right place: Instagram's MutationObserver-driven rerenders call this
+      // repeatedly, and reparenting the live cat restarts its reveal animation.
       if (area.before !== group && area.before.parentElement === area.container) group.appendChild(area.before);
+      const catIsRightmost = button.parentElement === group && button.nextElementSibling === null;
+      const bookmarkIsBeforeCat = nativeBookmark && nativeBookmark.parentElement === group &&
+        nativeBookmark.nextElementSibling === button;
+      if (!catIsRightmost || !bookmarkIsBeforeCat) group.appendChild(button);
     } else if (area.after) {
-      area.after.insertAdjacentElement("afterend", button);
+      const alreadyAfterShare = button.parentElement === area.container &&
+        area.after.nextElementSibling === button;
+      if (!alreadyAfterShare) area.after.insertAdjacentElement("afterend", button);
     } else {
-      area.container.appendChild(button);
+      const alreadyLast = button.parentElement === area.container && button.nextElementSibling === null;
+      if (!alreadyLast) area.container.appendChild(button);
     }
   }
 
@@ -159,7 +185,11 @@
       const post = postFromArticle(article);
       if (!post) continue;
       const existing = article.querySelector(".x-eagle-instagram");
-      if (existing && existing.dataset.postCode === post.code) continue;
+      if (existing && existing.dataset.postCode === post.code) {
+        const area = findActionArea(article);
+        if (area) insertButton(area, existing);
+        continue;
+      }
       if (existing) existing.remove();
       const area = findActionArea(article);
       if (!area) continue;

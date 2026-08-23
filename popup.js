@@ -97,6 +97,12 @@ function setPetNote(message, error) {
   petNote.classList.toggle("error", !!error);
 }
 
+async function playPetRain() {
+  try {
+    await chrome.runtime.sendMessage({ type: "play-cat-rain" });
+  } catch (_error) {}
+}
+
 function loadBitmap(file) {
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file);
@@ -127,7 +133,7 @@ async function onPetFile(file) {
     setPetNote("Pet updated — it's live on every open page.");
     // Full-screen cat rain on the active tab, anywhere (content script or
     // injected rain player).
-    chrome.runtime.sendMessage({ type: "play-cat-rain" });
+    await playPetRain();
     refreshPetUI();
   } catch (error) {
     setPetNote(error && error.message ? error.message : "Couldn't process that image", true);
@@ -145,6 +151,7 @@ petReset.addEventListener("click", async () => {
   await chrome.storage.local.remove(PET_KEYS);
   setPetNote("Default cat restored.");
   refreshPetUI();
+  await playPetRain();
 });
 
 refreshPetUI();

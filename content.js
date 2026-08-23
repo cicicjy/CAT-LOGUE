@@ -74,6 +74,7 @@
       const tweetId = tweetIdFromArticle(article);
       const hasVisibleMedia = article.querySelector("img[src*='pbs.twimg.com/media/'], video");
       if (!group || !tweetId || (!cache.has(tweetId) && !hasVisibleMedia)) continue;
+      group.classList.add("x-eagle-x-actions");
       group.appendChild(createButton(article));
       article.dataset.xEagleReady = "true";
     }

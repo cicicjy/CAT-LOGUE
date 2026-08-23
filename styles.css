@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "ArtierEN";
+  src: url("assets/fonts/ArtierEN-2.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --lavender: #9b9ae6;
@@ -5,6 +13,7 @@
   --paper: #f8f7f2;
   --surface: #ffffff;
   --acid: #eeff00;
+  --popup-green: var(--acid);
   --pale-green: #dce8bd;
   --ink: #19181b;
   --muted: #747178;
@@ -12,6 +21,8 @@
   --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --serif: Georgia, "Times New Roman", serif;
   --mono: "SFMono-Regular", Consolas, monospace;
+  --popup-display: "ArtierEN", "Segoe Print", cursive;
+  --popup-editorial: var(--serif);
   font-family: var(--sans);
   color: var(--ink);
   background: var(--lavender);
@@ -22,7 +33,7 @@
 body { margin: 0; background: var(--lavender); }
 button, input, textarea { font: inherit; }
 
-.popup { width: 400px; min-height: 510px; padding: 12px; }
+.popup { width: 400px; min-height: 0; padding: 10px; }
 
 .editorial-shell,
 .editorial-page {
@@ -210,25 +221,37 @@ button:disabled { cursor: wait; opacity: .55; }
   text-transform: uppercase;
 }
 
-/* Popup card — rolled back to the acid-yellow + lavender look (v3.7), with a
-   smaller tilted business card so the whole popup fits one screen. */
+/* Popup card — one compact editorial surface with a clipped pet card. */
 .popup {
   position: relative;
   width: 400px;
-  min-height: 586px;
-  padding: 12px;
+  min-height: 0;
+  padding: 10px;
   isolation: isolate;
-  background: var(--lavender);
+  background-color: var(--lavender);
+  background-image:
+    radial-gradient(circle at 24% 31%, rgba(255, 255, 255, .1) 0 .3px, transparent .55px),
+    radial-gradient(circle at 68% 63%, rgba(37, 34, 67, .045) 0 .28px, transparent .56px);
+  background-position: 0 0, 5px 3px;
+  background-size: 9px 11px, 17px 13px;
 }
 
 .popup-card {
   position: relative;
-  min-height: 560px;
-  padding: 18px 20px 16px;
+  min-height: 0;
+  padding: 14px 16px;
   overflow: visible;
-  border: 8px solid var(--acid);
+  border: 3px solid var(--popup-green);
   border-radius: 0;
-  background: linear-gradient(to bottom, var(--acid) 0 108px, #fff 108px);
+  background-color: #f4f2ea;
+  background-image:
+    radial-gradient(circle at 27% 38%, rgba(79, 66, 44, .045) 0 .28px, transparent .54px),
+    radial-gradient(circle at 72% 61%, rgba(255, 255, 255, .55) 0 .32px, transparent .58px),
+    linear-gradient(108deg, rgba(78, 66, 45, .018), transparent 34%, rgba(255, 255, 255, .2) 68%, transparent),
+    linear-gradient(to bottom, var(--popup-green) 0 112px, #f4f2ea 112px 100%);
+  background-position: 0 0, 3px 4px, 0 0, 0 0;
+  background-size: 11px 13px, 17px 19px, 100% 100%, 100% 100%;
+  box-shadow: 0 4px 7px rgba(25, 24, 27, .2);
 }
 
 .popup-masthead {
@@ -239,69 +262,74 @@ button:disabled { cursor: wait; opacity: .55; }
 
 .popup-brand {
   color: var(--ink);
-  font-family: var(--mono);
+  font-family: var(--popup-editorial);
   font-size: 8px;
   font-weight: 700;
-  letter-spacing: .2em;
+  letter-spacing: .14em;
 }
 
 .popup-edition {
   color: var(--muted);
-  font-family: var(--mono);
+  font-family: var(--popup-editorial);
   font-size: 7px;
-  font-weight: 600;
-  letter-spacing: .12em;
+  font-weight: 700;
+  letter-spacing: .09em;
 }
 
 .popup-cover {
   position: relative;
-  min-height: 238px;
-  padding-top: 20px;
+  min-height: 184px;
+  padding-top: 12px;
 }
 
 .popup-title {
   position: relative;
   z-index: 1;
   margin: 0;
-  padding: 10px 0 8px;
+  padding: 8px 0 6px;
   color: var(--ink);
-  font-family: "Cooper Black", "Rockwell Extra Bold", Rockwell, Georgia, serif;
-  font-size: 27px;
-  font-weight: 900;
+  font-family: var(--popup-display);
+  font-size: 28px;
+  font-weight: 400;
   line-height: 1;
-  letter-spacing: -.045em;
+  letter-spacing: .005em;
   white-space: nowrap;
 }
 
 .popup-note {
-  margin: 6px 0 0;
+  margin: 4px 0 0;
   color: #343137;
-  font-family: "American Typewriter", Courier, monospace;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: .025em;
+  font-family: var(--popup-editorial);
+  font-size: 10px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 /* Tilted business card, shrunk to fit one screen */
 .popup-business-card {
   position: absolute;
   right: 2px;
-  bottom: 10px;
-  width: 188px;
-  height: 92px;
+  top: 80px;
+  width: 180px;
+  height: 86px;
   margin: 0;
-  border: 1px solid #c9c5bb;
-  background: #f7f4ea;
-  box-shadow: 3px 4px 0 rgba(25, 24, 27, .15);
-  transform: rotate(3deg);
+  border: 1px solid rgba(83, 74, 59, .28);
+  background-color: #eeeade;
+  background-image:
+    radial-gradient(circle at 23% 34%, rgba(72, 61, 43, .06) 0 .28px, transparent .54px),
+    radial-gradient(circle at 71% 66%, rgba(255, 255, 255, .58) 0 .3px, transparent .56px),
+    linear-gradient(102deg, rgba(70, 58, 39, .025), transparent 38%, rgba(255, 255, 255, .18));
+  background-position: 0 0, 4px 3px, 0 0;
+  background-size: 9px 11px, 15px 17px, 100% 100%;
+  box-shadow:
+    2px 3px 0 rgba(25, 24, 27, .12),
+    4px 6px 7px rgba(25, 24, 27, .1);
+  transform: rotate(2deg);
 }
 
 .popup-business-card::before {
-  content: "";
-  position: absolute;
-  inset: 6px;
-  border: 1px solid rgba(25, 24, 27, .12);
-  pointer-events: none;
+  display: none;
 }
 
 .popup-business-card::after {
@@ -310,8 +338,8 @@ button:disabled { cursor: wait; opacity: .55; }
   right: 0;
   bottom: 0;
   left: 0;
-  height: 7px;
-  background: var(--acid);
+  height: 2px;
+  background: var(--popup-green);
 }
 
 .popup-business-card img {
@@ -319,8 +347,8 @@ button:disabled { cursor: wait; opacity: .55; }
   z-index: 2;
   right: 3px;
   bottom: 2px;
-  width: 78px;
-  height: 78px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
 }
 
@@ -329,7 +357,7 @@ button:disabled { cursor: wait; opacity: .55; }
 .popup-card-copy {
   position: absolute;
   z-index: 2;
-  top: 20px;
+  top: 18px;
   left: 12px;
   width: 92px;
   color: var(--ink);
@@ -338,18 +366,19 @@ button:disabled { cursor: wait; opacity: .55; }
 .popup-card-copy span,
 .popup-card-copy small {
   display: block;
-  font-family: var(--mono);
-  font-size: 5px;
+  font-family: var(--popup-editorial);
+  font-size: 6px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .07em;
   white-space: nowrap;
 }
 
 .popup-card-copy strong {
   display: block;
   margin: 5px 0 4px;
-  font-family: "Cooper Black", "Rockwell Extra Bold", Rockwell, Georgia, serif;
-  font-size: 15px;
+  font-family: var(--popup-display);
+  font-size: 16px;
+  font-weight: 400;
   line-height: 1;
   white-space: nowrap;
 }
@@ -357,8 +386,8 @@ button:disabled { cursor: wait; opacity: .55; }
 .popup-paperclip {
   position: absolute;
   z-index: 5;
-  top: -16px;
-  right: 22px;
+  top: -15px;
+  right: 20px;
   width: 22px;
   height: 44px;
   overflow: visible;
@@ -370,15 +399,16 @@ button:disabled { cursor: wait; opacity: .55; }
 
 .connection-line {
   display: flex;
-  min-height: 34px;
+  min-height: 30px;
   align-items: center;
   gap: 9px;
   border-top: 1px solid rgba(25, 24, 27, .12);
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 8px;
-  font-weight: 650;
-  letter-spacing: .08em;
+  font-family: var(--popup-editorial);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
   text-transform: uppercase;
 }
 
@@ -398,54 +428,69 @@ button:disabled { cursor: wait; opacity: .55; }
 .popup-actions {
   display: flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 9px;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .popup-actions #settings { flex: 1; }
 .popup-actions button {
   display: flex;
-  min-height: 42px;
+  min-height: 38px;
   align-items: center;
   justify-content: space-between;
-  border-radius: 0;
-  background: var(--lavender);
-  color: var(--ink);
-  box-shadow: 3px 3px 0 #6f6cbe;
-  font-size: 11px;
-  letter-spacing: .04em;
+  border-radius: 5px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: none;
+  font-family: var(--popup-editorial);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
-.popup-actions button:hover:not(:disabled) { background: #8987d6; }
+.popup-actions button:hover:not(:disabled) { background: #343238; }
+.popup-actions button.secondary {
+  flex: 0 0 auto;
+  background: #e7e5df;
+  color: var(--ink);
+}
+.popup-actions button.secondary:hover:not(:disabled) { background: #d9d6ce; }
 .popup-actions button span { font-size: 16px; font-weight: 400; line-height: 1; }
 
 /* One-click pet change */
 .popup-pet {
-  margin-top: 10px;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--lavender-soft);
+  margin-top: 4px;
+  padding: 10px;
+  border-radius: 10px;
+  background-color: var(--lavender-soft);
+  background-image:
+    radial-gradient(circle at 28% 36%, rgba(58, 53, 104, .035) 0 .26px, transparent .52px),
+    radial-gradient(circle at 69% 64%, rgba(255, 255, 255, .48) 0 .3px, transparent .56px);
+  background-position: 0 0, 4px 3px;
+  background-size: 11px 13px, 17px 19px;
 }
 
 .popup-pet-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 9px;
+  margin-bottom: 8px;
 }
 
 .popup-pet-head > span {
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: .16em;
+  font-family: var(--popup-editorial);
+  font-size: 13px;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .popup-pet-head img {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
   object-fit: contain;
   background:
     linear-gradient(45deg, #e8e8e6 25%, transparent 25%, transparent 75%, #e8e8e6 75%),
@@ -462,17 +507,37 @@ button:disabled { cursor: wait; opacity: .55; }
 
 .popup-pet-actions button {
   flex: 1;
-  min-height: 38px;
+  min-height: 36px;
+  justify-content: flex-start;
+  text-align: left;
+  font-family: var(--popup-editorial);
+  font-size: 14px;
+  font-style: italic;
+  font-weight: 400;
 }
 
 .popup-pet-note {
-  margin: 8px 2px 0;
+  margin: 6px 2px 0;
   color: var(--muted);
+  font-family: var(--popup-editorial);
   font-size: 11px;
-  line-height: 1.45;
+  font-style: italic;
+  line-height: 1.35;
 }
 
 .popup-pet-note.error { color: #8f4b44; }
+
+/* Keep every compact editorial label and action in one unmistakable face. */
+.popup-brand,
+.popup-edition,
+.popup-card-copy span,
+.popup-card-copy small,
+.connection-line,
+.popup-pet-head > span,
+.popup-pet-actions button,
+.popup-actions button {
+  font-family: Georgia, "Times New Roman", serif !important;
+}
 
 [hidden] { display: none !important; }
 

@@ -86,7 +86,8 @@ function allowedMediaHost(platform, hostname) {
   if (platform === "x") return hostname === "pbs.twimg.com" || hostname === "video.twimg.com";
   if (platform === "instagram") return hostEndsWith(hostname, "cdninstagram.com") || hostEndsWith(hostname, "fbcdn.net");
   if (platform === "xiaohongshu") return hostEndsWith(hostname, "xhscdn.com") ||
-    hostEndsWith(hostname, "xhscdn.net") || hostEndsWith(hostname, "xhsimg.com");
+    hostEndsWith(hostname, "xhscdn.net") || hostEndsWith(hostname, "xhsimg.com") ||
+    hostEndsWith(hostname, "rednotecdn.com");
   return false;
 }
 
@@ -107,6 +108,12 @@ function websiteFor(platform, postId, payload) {
     const type = payload && payload.postType === "reel" ? "reel" : "p";
     return "https://www.instagram.com/" + type + "/" + postId + "/";
   }
+  try {
+    const requested = new URL(String(payload && payload.website || ""));
+    if (requested.hostname === "rednote.com" || requested.hostname.endsWith(".rednote.com")) {
+      return "https://www.rednote.com/explore/" + postId;
+    }
+  } catch (_error) {}
   return "https://www.xiaohongshu.com/explore/" + postId;
 }
 

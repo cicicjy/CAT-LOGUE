@@ -208,6 +208,7 @@ async function petResetNow() {
   petStyleBlock.hidden = true;
   petEdit.hidden = true;
   petFlash("Default cat restored");
+  catRain(chrome.runtime.getURL("assets/cat-success.png"));
 }
 
 petUpload.addEventListener("click", () => petFile.click());
@@ -566,13 +567,13 @@ async function cutConfirm() {
   }
 }
 
-// Celebration: ~500 transparent pet cutouts rain down, covering the full
-// screen for ~3 seconds. Sizes span 16-200px (40% small, 40% medium, 20%
-// big). The drops arrive in three rhythmic waves: ~10% in the first second,
-// ~70% in the second, ~20% in the third. A single requestAnimationFrame loop
-// drives simple per-drop physics (gravity, drift, spin, bounce) for all drops,
-// which is far smoother than 500 independent animations.
+// Celebration: varied pet cutouts settle into a dense staggered pile with
+// light collisions, fill the viewport, hold, then fade out together.
+let catRainRunId = 0;
+let catRainCleanup = null;
 function catRain(imageSrc) {
+  const runId = ++catRainRunId;
+  if (catRainCleanup) catRainCleanup();
   if (!imageSrc) return;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const overlay = document.createElement("div");
@@ -581,60 +582,138 @@ function catRain(imageSrc) {
   const count = 500;
   const viewportW = window.innerWidth || 1200;
   const viewportH = window.innerHeight || 800;
+  const baseSize = Math.max(44, Math.sqrt((viewportW * viewportH) / count) * 1.62);
+  const horizontalStep = baseSize * 0.64;
+  const verticalStep = baseSize * 0.60;
+  const cols = Math.max(1, Math.ceil(viewportW / horizontalStep) + 1);
+  const rows = Math.max(1, Math.ceil(viewportH / verticalStep));
+  const slotCount = Math.min(count, cols * rows);
+  const rowDelay = 220;
+  const collisionCell = baseSize * 2.2;
   const fragment = document.createDocumentFragment();
   const drops = [];
-  // Sizes: 40% small (16-60), 40% medium (60-120), 20% big (120-200).
-  const pickSize = () => {
-    const roll = Math.random();
-    if (roll < 0.4) return 16 + Math.random() * 44;
-    if (roll < 0.8) return 60 + Math.random() * 60;
-    return 120 + Math.random() * 80;
-  };
-  // Rhythmic arrival: first wave ~10% (0-1s), second ~70% (1-2s), last ~20% (2-3s).
-  const waves = [
-    { delayMin: 0, delayMax: 900 },
-    { delayMin: 900, delayMax: 1900 },
-    { delayMin: 1900, delayMax: 2900 }
-  ];
-  const waveIndex = (i) => (i < 50 ? 0 : i < 400 ? 1 : 2);
   const start = typeof performance !== "undefined" ? performance.now() : Date.now();
-  for (let i = 0; i < count; i += 1) {
-    const img = document.createElement("img");
-    img.className = "x-cat-rain-drop";
-    img.src = imageSrc;
-    img.alt = "";
-    const size = pickSize();
-    img.style.width = size.toFixed(1) + "px";
-    img.style.height = size.toFixed(1) + "px";
-    fragment.appendChild(img);
-    const wave = waves[waveIndex(i)];
-    drops.push({
-      el: img,
-      size,
-      x: Math.random() * viewportW,
-      y: -size - 30,
-      vx: (Math.random() * 2 - 1) * (0.4 + Math.random() * 1.2), // horizontal drift
-      vy: 2 + Math.random() * 3,
-      rot: 0,
-      rotV: (Math.random() * 2 - 1) * (2 + Math.random() * 4),
-      gravity: 0.18 + Math.random() * 0.22, // px per frame^2
-      // Land so the whole cat is visible: the bottom edge rests a little
-      // above the viewport bottom (like settling on the ground), never cut off.
-      landY: viewportH - size - 8 - Math.random() * 20,
-      start: start + wave.delayMin + Math.random() * (wave.delayMax - wave.delayMin),
-      started: false,
-      bounce: 0,
-      resting: false,
-      opacity: 0
-    });
+  const largeCount = Math.round(slotCount * 0.15);
+  const mediumCount = Math.round(slotCount * 0.50);
+  const sizeTiers = Array.from({ length: slotCount }, (_value, index) => (
+    index < largeCount ? "large" : index < largeCount + mediumCount ? "medium" : "small"
+  )).sort(() => Math.random() - 0.5);
+  const variedSize = (index) => {
+    const tier = sizeTiers[index];
+    if (tier === "large") return baseSize * (1.80 + Math.random() * 0.40);
+    if (tier === "medium") return baseSize * (0.70 + Math.random() * 0.35);
+    return baseSize * (0.22 + Math.random() * 0.10);
+  };
+  for (let layer = 0; layer < rows; layer += 1) {
+    const row = rows - 1 - layer;
+    const columns = Array.from({ length: cols }, (_value, index) => index)
+      .sort(() => Math.random() - 0.5);
+    for (const col of columns) {
+      if (drops.length >= slotCount) break;
+      const img = document.createElement("img");
+      img.className = "x-cat-rain-drop";
+      img.src = imageSrc;
+      img.alt = "";
+      const size = variedSize(drops.length);
+      const stagger = (row % 2) * horizontalStep * 0.5;
+      const jitterX = (Math.random() - 0.5) * horizontalStep * 0.28;
+      const jitterY = (Math.random() - 0.5) * verticalStep * 0.24;
+      const centerX = (col - 0.35) * horizontalStep + stagger + jitterX;
+      const centerY = (row + 0.48) * verticalStep + jitterY;
+      const slotX = centerX - size / 2;
+      const slotY = centerY - size / 2;
+      img.style.width = size.toFixed(1) + "px";
+      img.style.height = size.toFixed(1) + "px";
+      fragment.appendChild(img);
+      drops.push({
+        el: img,
+        index: drops.length,
+        size,
+        x: slotX,
+        y: -size - 30 - Math.random() * 80,
+        targetX: slotX,
+        targetY: slotY,
+        vx: (Math.random() * 2 - 1) * 0.35,
+        vy: 1.5 + Math.random() * 1.2,
+        rot: (Math.random() * 2 - 1) * 12,
+        rotV: (Math.random() * 2 - 1) * 2.2,
+        gravity: 0.2 + Math.random() * 0.08,
+        landY: slotY,
+        start: start + layer * rowDelay + Math.random() * 90,
+        started: false,
+        resting: false,
+        opacity: 0
+      });
+    }
   }
   overlay.appendChild(fragment);
   document.documentElement.appendChild(overlay);
 
   let raf = 0;
+  const cleanup = () => {
+    if (raf) cancelAnimationFrame(raf);
+    overlay.remove();
+    if (runId === catRainRunId) catRainCleanup = null;
+  };
+  catRainCleanup = cleanup;
   let allDoneAt = 0;
-  const FADE_MS = 600;
+  const HOLD_MS = 650;
+  const FADE_MS = 350;
+  const FORCE_FADE_AFTER_MS = 900;
+  const forceFadeAt = start + (rows - 1) * rowDelay + 90 + FORCE_FADE_AFTER_MS;
+  const resolveCollisions = () => {
+    const buckets = new Map();
+    for (const d of drops) {
+      if (!d.started) continue;
+      const cellX = Math.floor((d.x + d.size / 2) / collisionCell);
+      const cellY = Math.floor((d.y + d.size / 2) / collisionCell);
+      const key = cellX + ":" + cellY;
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(d);
+    }
+    for (const [key, items] of buckets) {
+      const [cellX, cellY] = key.split(":").map(Number);
+      for (let ox = -1; ox <= 1; ox += 1) {
+        for (let oy = -1; oy <= 1; oy += 1) {
+          const neighbors = buckets.get((cellX + ox) + ":" + (cellY + oy)) || [];
+          for (const a of items) {
+            for (const b of neighbors) {
+              if (a === b || a.index >= b.index) continue;
+              if (a.resting && b.resting) continue;
+              const ax = a.x + a.size / 2;
+              const ay = a.y + a.size / 2;
+              const bx = b.x + b.size / 2;
+              const by = b.y + b.size / 2;
+              let dx = bx - ax;
+              let dy = by - ay;
+              let distance = Math.hypot(dx, dy);
+              const minimum = (a.size + b.size) * 0.33;
+              if (distance >= minimum) continue;
+              if (!distance) { dx = 0.01; dy = -0.01; distance = Math.hypot(dx, dy); }
+              const nx = dx / distance;
+              const ny = dy / distance;
+              const push = (minimum - distance) * 0.52;
+              if (!a.resting) { a.x -= nx * push; a.y -= ny * push; }
+              if (!b.resting) { b.x += nx * push; b.y += ny * push; }
+              if (!a.resting) {
+                const towardB = a.vx * nx + a.vy * ny;
+                if (towardB > 0) { a.vx -= towardB * 1.45 * nx; a.vy -= towardB * 1.45 * ny; }
+              }
+              if (!b.resting) {
+                const towardA = b.vx * -nx + b.vy * -ny;
+                if (towardA > 0) { b.vx += towardA * 1.45 * nx; b.vy += towardA * 1.45 * ny; }
+              }
+            }
+          }
+        }
+      }
+    }
+  };
   const frame = (t) => {
+    if (runId !== catRainRunId) {
+      cleanup();
+      return;
+    }
     let allResting = true;
     for (const d of drops) {
       if (!d.started) {
@@ -648,29 +727,26 @@ function catRain(imageSrc) {
       d.y += d.vy;
       d.rot += d.rotV;
       if (d.y >= d.landY) {
-        d.y = d.landY;
-        const maxBounce = d.size > 90 ? 2 : 1;
-        if (d.bounce < maxBounce) {
-          d.bounce += 1;
-          d.vy = -Math.abs(d.vy) * (0.24 + Math.random() * 0.12);
-          d.vx = (Math.random() * 2 - 1) * 1.8;
-          d.rotV = (Math.random() * 2 - 1) * 10;
-        } else {
-          d.resting = true;
-          d.vy = 0;
-          d.vx = 0;
-        }
+        d.x = d.targetX;
+        d.y = d.targetY;
+        d.resting = true;
+        d.vy = 0;
+        d.vx = 0;
+        d.rotV = 0;
       }
-      d.el.style.transform = "translate(" + d.x.toFixed(1) + "px," + d.y.toFixed(1) + "px) rotate(" + d.rot.toFixed(1) + "deg)";
-      d.el.style.opacity = d.opacity;
       if (!d.resting) allResting = false;
     }
-    if (allResting) {
-      if (!allDoneAt) allDoneAt = t;
-      const progress = Math.min(1, (t - allDoneAt) / FADE_MS);
+    resolveCollisions();
+    for (const d of drops) {
+      d.el.style.transform = "translate(" + d.x.toFixed(1) + "px," + d.y.toFixed(1) + "px) rotate(" + d.rot.toFixed(1) + "deg)";
+      d.el.style.opacity = d.opacity;
+    }
+    if (!allDoneAt && (allResting || t >= forceFadeAt)) allDoneAt = t;
+    if (allDoneAt) {
+      const progress = Math.max(0, (t - allDoneAt - HOLD_MS) / FADE_MS);
       overlay.style.opacity = String(1 - progress);
       if (progress >= 1) {
-        overlay.remove();
+        cleanup();
         return;
       }
     }

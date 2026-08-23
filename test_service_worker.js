@@ -148,7 +148,7 @@ async function fetch(url, options) {
     eaglePayload = body;
     eaglePayloads.push(body);
   }
-  if (url.includes(".twimg.com/") || url.includes(".cdninstagram.com/") || url.includes(".xhscdn.com/")) {
+  if (url.includes(".twimg.com/") || url.includes(".cdninstagram.com/") || url.includes(".xhscdn.com/") || url.includes(".rednotecdn.com/")) {
     // Direct media fetch used by the saved-folder write path.
     blobFetches.push(url);
     return { ok: true, async blob() { return new Blob(["fake-media"]); } };
@@ -275,6 +275,16 @@ function sendFolderList(recent) {
   assert.equal(xhsNet.ok, true);
   assert.equal(xhsNet.count, 1);
   assert.equal(eaglePayloads.at(-1).url, "https://sns-video-hw.xhscdn.net/video.mp4");
+
+  const rednote = await archive({
+    platform: "xiaohongshu",
+    postId: "6a7d592c000000003301107b",
+    website: "https://www.rednote.com/explore/6a7d592c000000003301107b",
+    media: [{ kind: "video", url: "https://sns-video-qc.rednotecdn.com/video.mp4" }]
+  }, "https://www.rednote.com/discovery/item/6a7d592c000000003301107b");
+  assert.equal(rednote.ok, true);
+  assert.equal(eaglePayloads.at(-1).website, "https://www.rednote.com/explore/6a7d592c000000003301107b");
+  assert.equal(eaglePayloads.at(-1).url, "https://sns-video-qc.rednotecdn.com/video.mp4");
 
   // --- Inspiration flow: immediate save lands in Unsorted (no folderId) ---
   const inspirationAuto = await archive({

@@ -53,12 +53,11 @@
         </div>
         <p class="popup-pet-note" id="popupPetNote" role="status">Upload a photo — the background is removed automatically.</p>
         <input type="file" id="popupPetFile" accept="image/*" hidden>
+        <div class="popup-actions">
+          <button id="settings" type="button">Open settings <span aria-hidden="true">→</span></button>
+          <button id="retry" class="secondary" type="button" hidden>Try again</button>
+        </div>
       </section>
-
-      <div class="popup-actions">
-        <button id="settings" type="button">Open settings <span aria-hidden="true">→</span></button>
-        <button id="retry" class="secondary" type="button" hidden>Try again</button>
-      </div>
     </main>
     <script src="lib/ort.min.js"></script>
     <script src="pet_core.js"></script>

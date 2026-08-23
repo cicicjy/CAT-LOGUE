@@ -73,7 +73,7 @@
     }
     for (const image of container.querySelectorAll("img")) {
       const url = XEagleXhs.safeUrl(image.currentSrc || image.src);
-      if (!url || !/\.xhscdn\.(?:com|net)$|\.xhsimg\.com$/i.test(new URL(url).hostname)) continue;
+      if (!url || !/\.(?:xhscdn\.(?:com|net)|xhsimg\.com|rednotecdn\.com)$/i.test(new URL(url).hostname)) continue;
       if (/avatar/i.test(url) || image.naturalWidth && image.naturalWidth < 240) continue;
       found.set(url, { kind: "photo", url, extension: "jpg" });
     }
@@ -162,9 +162,51 @@
 
   function actionMarker(root, pattern) {
     const candidates = Array.from(root.querySelectorAll(
-      "[class*='like'], [class*='collect'], [class*='comment'], [class*='share'], [aria-label], [title]"
+      "[class*='like'], [class*='collect'], [class*='favorite'], [class*='star'], [class*='save'], [class*='comment'], [class*='share'], [aria-label], [title]"
     ));
     return candidates.find((element) => pattern.test(classText(element) + " " + labelText(element))) || null;
+  }
+
+  function directActionChild(container, element) {
+    let child = element;
+    while (child && child.parentElement !== container) child = child.parentElement;
+    return child && child.parentElement === container ? child : null;
+  }
+
+  function nativeActionCluster(root) {
+    if (!root) return null;
+    const share = actionMarker(root, /share|分享/);
+    let node = share;
+    while (node && node !== root) {
+      const parent = node.parentElement;
+      if (!parent) break;
+      const icons = parent.querySelectorAll("svg").length;
+      const kinds = [
+        /like|赞/,
+        /collect|favorite|star|收藏/,
+        /comment|评论/,
+        /share|分享/
+      ].filter((pattern) => actionMarker(parent, pattern)).length;
+      if (kinds >= 3 && icons >= 3 && icons <= 8 && parent.children.length >= 3 && parent.children.length <= 10) {
+        return parent;
+      }
+      node = parent;
+    }
+    return null;
+  }
+
+  function mirrorNativeAction(button, nativeAction) {
+    if (!button || !nativeAction || !nativeAction.getBoundingClientRect) return;
+    const slot = nativeAction.getBoundingClientRect();
+    const icon = nativeAction.querySelector && nativeAction.querySelector("svg");
+    const iconRect = icon && icon.getBoundingClientRect ? icon.getBoundingClientRect() : null;
+    if (button.classList.contains("x-eagle-xhs-detail")) {
+      if (slot.width >= 30 && slot.width <= 64) button.style.setProperty("--x-eagle-native-action-width", Math.round(slot.width) + "px");
+      if (slot.height >= 30 && slot.height <= 64) button.style.setProperty("--x-eagle-native-action-height", Math.round(slot.height) + "px");
+    }
+    if (iconRect && iconRect.width >= 16 && iconRect.width <= 36) {
+      button.style.setProperty("--x-eagle-native-icon-size", Math.round(iconRect.width) + "px");
+    }
   }
 
   function detailBottomRow(root) {
@@ -220,6 +262,12 @@
   function detailActionArea(root) {
     const bottomRow = detailBottomRow(root);
     if (bottomRow) {
+      const cluster = nativeActionCluster(bottomRow);
+      if (cluster) {
+        cluster.classList.add("x-eagle-xhs-action-cluster");
+        const share = actionMarker(cluster, /share|分享/);
+        return { container: cluster, after: directActionChild(cluster, share) };
+      }
       bottomRow.classList.add("x-eagle-xhs-inline-row");
       const share = actionMarker(bottomRow, /share|分享/);
       let after = share;
@@ -261,6 +309,7 @@
   }
 
   function insert(area, button) {
+    mirrorNativeAction(button, area.after || area.before);
     if (area.before) area.container.insertBefore(button, area.before);
     else if (area.after) area.after.insertAdjacentElement("afterend", button);
     else area.container.appendChild(button);

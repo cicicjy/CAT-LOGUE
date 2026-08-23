@@ -64,6 +64,11 @@ const mediaV2Only = {
 assert.deepEqual(core.mediaItems(mediaV2Only), [
   { kind: "video", url: "https://sns-video-qc.xhscdn.com/media-v2.mp4", extension: "mp4" }
 ]);
+assert.deepEqual(core.mediaItems({
+  video: { stream: { h264: [{ width: 720, height: 1280, masterUrl: "https://sns-video-qc.rednotecdn.com/rednote.mp4" }] } }
+}), [
+  { kind: "video", url: "https://sns-video-qc.rednotecdn.com/rednote.mp4", extension: "mp4" }
+]);
 assert.deepEqual(core.noteFromUrl("/explore/69669b5c000000001a0330c7?xsec_token=abc"), {
   noteId: "69669b5c000000001a0330c7",
   website: "https://www.xiaohongshu.com/explore/69669b5c000000001a0330c7"

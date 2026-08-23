@@ -59,7 +59,7 @@
       if (!Array.isArray(value)) {
         const rawUrl = value.masterUrl || value.master_url || value.playUrl || value.play_url || value.url;
         const url = safeUrl(rawUrl);
-        if (url && /(?:\.mp4(?:[?#]|$)|sns-video|video-[^.]+\.xhscdn)/i.test(url)) candidates.push({ ...value, url });
+        if (url && /(?:\.mp4(?:[?#]|$)|sns-video|video-[^.]+\.(?:xhscdn|rednotecdn))/i.test(url)) candidates.push({ ...value, url });
       }
       if (Array.isArray(value)) {
         for (const child of value) stack.push(child);

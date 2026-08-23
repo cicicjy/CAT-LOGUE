@@ -2,7 +2,13 @@
 
 ## 3.9.1 — 2026-08-23
 
-- Restored Xiaohongshu/RedNote support after the web app moved to `rednote.com`; content scripts, API response capture, note URL parsing and host permissions now cover both domains.
+- Restored Xiaohongshu/RedNote support after the web app moved to `rednote.com`; content scripts, API response capture, note URL parsing, feed-card scanning and the RedNote CDN host permissions now cover both domains.
+- On Instagram, the cat now sits in the bookmark button's former rightmost position, with the native bookmark moved one slot left to reduce accidental saves.
+- On X post action rows, the cat now occupies one compact fixed-width slot inside the native row after Share. X reclaims only a small amount of elastic whitespace, while the cat stays visible without overlapping Share or being clipped by the article/sidebar edge.
+- Cat rain now accumulates from the bottom upward in non-overlapping layers, with light mid-air collisions, a full-screen hold, and one shared fade-out.
+- Replacing a pet repeatedly now restarts cat rain every time, and Restore default triggers the same celebration with the built-in cat instead of silently stopping after the first run.
+- Xiaohongshu/RedNote detail cats now join the native action cluster and inherit the neighboring icon slot size; Instagram now enforces bookmark-left / cat-right order even after its action bar rerenders.
+- Fixed an Instagram rerender loop that repeatedly reattached the correctly placed cat and restarted its reveal animation, causing the cat to flash continuously after clicking.
 
 ## 3.9.0 — 2026-08-19
 

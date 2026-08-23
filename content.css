@@ -102,9 +102,35 @@
 .x-eagle-x:hover { color: rgb(29, 155, 240); background: rgba(29, 155, 240, .1); }
 .x-eagle-x[data-state="done"] { background: transparent; }
 
+/* Keep X's native flex rules. The cat is one compact final slot inside the
+   row, so X can reclaim a little elastic whitespace without overlap or
+   clipping at the article/sidebar edge. */
+.x-eagle-x-actions > .x-eagle-x {
+  position: static !important;
+  flex: 0 0 34px !important;
+  transform: none !important;
+}
+
 .x-eagle-instagram {
+  width: var(--x-eagle-native-action-width, 40px);
+  min-width: var(--x-eagle-native-action-width, 40px);
+  height: var(--x-eagle-native-action-height, 40px);
+  padding: 0;
+  flex: 0 0 var(--x-eagle-native-action-width, 40px);
   margin: 0;
   color: var(--primary-text, rgb(0, 0, 0));
+}
+
+.x-eagle-instagram .x-eagle-icon-outline,
+.x-eagle-instagram .x-eagle-icon-outline svg {
+  width: var(--x-eagle-native-icon-size, 24px);
+  height: var(--x-eagle-native-icon-size, 24px);
+}
+
+.x-eagle-instagram .x-eagle-icon-outline svg { transform: none; }
+.x-eagle-instagram .x-eagle-icon-real {
+  width: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
+  height: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
 }
 
 .x-eagle-instagram:hover { color: var(--secondary-text, rgb(115, 115, 115)); background: transparent; }
@@ -134,29 +160,49 @@
 }
 
 .x-eagle-xhs-card .x-eagle-icon-outline,
-.x-eagle-xhs-card .x-eagle-icon-outline svg { width: 18px; height: 18px; }
-.x-eagle-xhs-card .x-eagle-icon-outline svg { stroke-width: 1.2; }
-.x-eagle-xhs-card .x-eagle-icon-real { width: 21px; height: 21px; }
+.x-eagle-xhs-card .x-eagle-icon-outline svg {
+  width: var(--x-eagle-native-icon-size, 18px);
+  height: var(--x-eagle-native-icon-size, 18px);
+}
+.x-eagle-xhs-card .x-eagle-icon-outline svg { stroke-width: 1.2; transform: none; }
+.x-eagle-xhs-card .x-eagle-icon-real {
+  width: calc(var(--x-eagle-native-icon-size, 18px) + 3px);
+  height: calc(var(--x-eagle-native-icon-size, 18px) + 3px);
+}
 
 .x-eagle-xhs-detail {
-  width: 38px;
-  min-width: 38px;
-  height: 38px;
-  padding: 7px;
+  width: var(--x-eagle-native-action-width, 40px);
+  min-width: var(--x-eagle-native-action-width, 40px);
+  height: var(--x-eagle-native-action-height, 40px);
+  padding: 0;
   margin: 0;
-  flex: 0 0 38px;
-  align-self: center;
+  flex: 0 0 var(--x-eagle-native-action-width, 40px);
+  align-self: auto;
+  vertical-align: middle;
   color: rgb(92, 92, 92);
 }
 
 .x-eagle-xhs-detail .x-eagle-icon-outline,
-.x-eagle-xhs-detail .x-eagle-icon-outline svg { width: 23px; height: 23px; }
-.x-eagle-xhs-detail .x-eagle-icon-real { width: 27px; height: 27px; }
+.x-eagle-xhs-detail .x-eagle-icon-outline svg {
+  width: var(--x-eagle-native-icon-size, 24px);
+  height: var(--x-eagle-native-icon-size, 24px);
+}
+.x-eagle-xhs-detail .x-eagle-icon-outline svg { transform: none; }
+.x-eagle-xhs-detail .x-eagle-icon-real {
+  width: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
+  height: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
+}
 .x-eagle-xhs-card:hover,
 .x-eagle-xhs-detail:hover { color: rgb(255, 36, 66); background: transparent; }
 
 .x-eagle-xhs-inline-row {
   display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: center !important;
+}
+
+.x-eagle-xhs-action-cluster {
+  display: inline-flex !important;
   flex-flow: row nowrap !important;
   align-items: center !important;
 }

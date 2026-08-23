@@ -30,7 +30,8 @@
     "https://*.fbcdn.net/*",
     "https://*.xhscdn.com/*",
     "https://*.xhscdn.net/*",
-    "https://*.xhsimg.com/*"
+    "https://*.xhsimg.com/*",
+    "https://*.rednotecdn.com/*"
   ],
   "background": {
     "service_worker": "service_worker.js"
