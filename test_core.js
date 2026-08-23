@@ -36,7 +36,7 @@ const optionsPage = fs.readFileSync(require.resolve("./options.html"), "utf8");
 const interfaceStyles = fs.readFileSync(require.resolve("./styles.css"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(require.resolve("./manifest.json"), "utf8"));
 assert.doesNotMatch(serviceWorker, /Media Harvest/);
-assert.equal(manifest.version, "3.9.0");
+assert.equal(manifest.version, "3.9.1");
 assert.equal(manifest.name, "X-Eagle");
 assert.equal(manifest.action.default_title, "X-Eagle");
 assert.equal(manifest.content_scripts.length, 6);

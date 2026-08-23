@@ -4,9 +4,11 @@
   window.__xEagleSocialHookInstalled = true;
 
   const hostname = location.hostname.toLowerCase();
+  const isXiaohongshuHost = hostname === "xiaohongshu.com" || hostname.endsWith(".xiaohongshu.com") ||
+    hostname === "rednote.com" || hostname.endsWith(".rednote.com");
   const platform = hostname === "www.instagram.com" || hostname === "instagram.com"
     ? "instagram"
-    : hostname.endsWith("xiaohongshu.com") ? "xiaohongshu" : "";
+    : isXiaohongshuHost ? "xiaohongshu" : "";
   if (!platform) return;
 
   const eventName = platform === "instagram"

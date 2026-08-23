@@ -1,12 +1,12 @@
 # X-Eagle
 
-An independent Chrome extension for batch-saving media from X, Instagram, and Xiaohongshu to a local Eagle library or, when Eagle is not running, to a local download destination.
+An independent Chrome extension for batch-saving media from X, Instagram, and Xiaohongshu/RedNote to a local Eagle library or, when Eagle is not running, to a local download destination.
 
 ## English
 
 X-Eagle adds a cat button to supported posts. When Eagle is running, one click sends every image or video in the current post to Eagle, preserves the original source URL, and places the items in Eagle's Unsorted area. When Eagle is not running, X-Eagle follows the fallback selected in Settings: save to a chosen folder, ask where to save each time, or wait and import when Eagle returns.
 
-- Supports X posts, Instagram posts/Reels, and Xiaohongshu notes.
+- Supports X posts, Instagram posts/Reels, and Xiaohongshu/RedNote notes.
 - Batch-saves all media in a post instead of only the currently visible asset.
 - Uses the largest image and highest available MP4 exposed by the page.
 - With Eagle running, sends selected media only to the local Eagle API at `localhost:41595`; no Chrome download or folder picker is involved.
@@ -44,9 +44,9 @@ node test_service_worker.js
 
 ## 中文说明
 
-一个独立的本地 Chrome 扩展，不依赖 Media Harvest：在 X/Twitter、Instagram 和小红书帖子中点击猫头，Eagle 运行时将单帖全部媒体直接导入 Eagle；Eagle 未运行时，按设置下载到本地或等待 Eagle 恢复后导入。
+一个独立的本地 Chrome 扩展，不依赖 Media Harvest：在 X/Twitter、Instagram 和小红书/RedNote 帖子中点击猫头，Eagle 运行时将单帖全部媒体直接导入 Eagle；Eagle 未运行时，按设置下载到本地或等待 Eagle 恢复后导入。
 
-- 支持 X/Twitter 帖子、Instagram 帖子/Reels，以及小红书图文/视频笔记。
+- 支持 X/Twitter 帖子、Instagram 帖子/Reels，以及小红书/RedNote 图文/视频笔记。
 - 一次保存单帖中的全部图片或视频，而不是只保存当前画面。
 - 图片优先选择原图或页面提供的最大尺寸。
 - 视频优先选择可用的最高画质 MP4。
@@ -88,14 +88,14 @@ node test_service_worker.js
 1. 取消当前可能仍然打开的 Chrome“保存”对话框。
 2. 打开 Chrome 的“管理扩展程序”页面。
 3. 找到“X-Eagle”，点击“重新加载”。
-4. 重新加载已打开的 X、Instagram 和小红书页面，并同意新增的网站访问权限。
+4. 重新加载已打开的 X、Instagram 和小红书/RedNote 页面，并同意新增的网站访问权限。
 
 如果是首次安装：打开开发者模式，点“加载已解压的扩展程序”，选择整个 `twitter-eagle-bridge` 文件夹。
 
 ## 使用
 
 1. 如果要直接入库并保留来源 URL，保持 Eagle 打开；否则先在设置中选择无 Eagle 时的保存方式。
-2. 打开或重新加载 X、Instagram 或小红书页面。
+2. 打开或重新加载 X、Instagram 或小红书/RedNote 页面。
 3. 在帖子操作栏点击猫头；小红书浏览列表和详情页都可以直接操作。
 
 看到右上角的宠物头与成功提示，即表示媒体已导入 Eagle 或已按设置下载。无 Eagle 下载模式不会打开灵感整理面板。

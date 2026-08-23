@@ -18,12 +18,15 @@
   function noteFromUrl(value) {
     try {
       const url = new URL(String(value || ""), "https://www.xiaohongshu.com/");
-      if (url.hostname !== "xiaohongshu.com" && !url.hostname.endsWith(".xiaohongshu.com")) return null;
+      const hostname = url.hostname.toLowerCase();
+      const isXiaohongshu = hostname === "xiaohongshu.com" || hostname.endsWith(".xiaohongshu.com");
+      const isRednote = hostname === "rednote.com" || hostname.endsWith(".rednote.com");
+      if (!isXiaohongshu && !isRednote) return null;
       const match = url.pathname.match(/\/(?:explore|discovery\/item)\/([a-f0-9]{24})(?:\/|$)/i);
       if (!match) return null;
       return {
         noteId: match[1],
-        website: "https://www.xiaohongshu.com/explore/" + match[1]
+        website: "https://" + (isRednote ? "www.rednote.com" : "www.xiaohongshu.com") + "/explore/" + match[1]
       };
     } catch (_error) {
       return null;

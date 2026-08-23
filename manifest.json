@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "minimum_chrome_version": "102",
   "name": "X-Eagle",
-  "version": "3.9.0",
-  "description": "Save media from X, Instagram and Xiaohongshu to Eagle, or download it locally when Eagle isn't running.",
+  "version": "3.9.1",
+  "description": "Save media from X, Instagram and Xiaohongshu/RedNote to Eagle, or download it locally when Eagle isn't running.",
   "permissions": [
     "alarms",
     "activeTab",
@@ -21,6 +21,8 @@
     "https://twitter.com/*",
     "https://instagram.com/*",
     "https://www.instagram.com/*",
+    "https://rednote.com/*",
+    "https://*.rednote.com/*",
     "https://*.xiaohongshu.com/*",
     "https://pbs.twimg.com/*",
     "https://video.twimg.com/*",
@@ -65,13 +67,13 @@
       "run_at": "document_start"
     },
     {
-      "matches": ["https://*.xiaohongshu.com/*"],
+      "matches": ["https://rednote.com/*", "https://*.rednote.com/*", "https://*.xiaohongshu.com/*"],
       "js": ["social_page_hook.js"],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://*.xiaohongshu.com/*"],
+      "matches": ["https://rednote.com/*", "https://*.rednote.com/*", "https://*.xiaohongshu.com/*"],
       "js": ["xhs_core.js", "ui_core.js", "xhs_content.js"],
       "css": ["content.css"],
       "run_at": "document_start"
@@ -96,6 +98,8 @@
         "https://twitter.com/*",
         "https://instagram.com/*",
         "https://www.instagram.com/*",
+        "https://rednote.com/*",
+        "https://*.rednote.com/*",
         "https://*.xiaohongshu.com/*"
       ]
     }

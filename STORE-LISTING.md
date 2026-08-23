@@ -6,11 +6,11 @@ X-Eagle
 
 ## Short description
 
-Save media from X, Instagram, and Xiaohongshu to Eagle or a local folder.
+Save media from X, Instagram, and Xiaohongshu/RedNote to Eagle or a local folder.
 
 ## Single purpose
 
-Save media from the currently open X, Instagram, or Xiaohongshu post to the user's local Eagle library or, when Eagle is not running, to a user-selected local download destination.
+Save media from the currently open X, Instagram, or Xiaohongshu/RedNote post to the user's local Eagle library or, when Eagle is not running, to a user-selected local download destination.
 
 ## Full description
 
@@ -18,7 +18,7 @@ X-Eagle adds a small cat button to supported posts. With Eagle running, click it
 
 Features:
 
-- Batch-save all images and videos in one X, Instagram, or Xiaohongshu post.
+- Batch-save all images and videos in one X, Instagram, or Xiaohongshu/RedNote post.
 - With Eagle running, save directly to Eagle's Unsorted area without a Chrome download dialog or folder picker.
 - Without Eagle, save to a folder chosen once, ask where to save each time, or queue the import until Eagle returns.
 - On video posts, pick one of your recently-used Eagle folders right in the panel (with an "All folders" tree for everything else) to move the save there; doing nothing keeps it in Unsorted.
@@ -28,7 +28,7 @@ Features:
 - Retry locally if Eagle is temporarily unavailable and the user selected "Wait for Eagle."
 - No developer server, analytics, advertising, cookies, or login access.
 
-The Eagle desktop app is required for direct library import, source-URL preservation, and the inspiration workflow, but not for basic local downloading. Save only media you own or have permission to archive. X-Eagle does not bypass logins, paywalls, DRM, or access controls. X-Eagle is an independent project and is not affiliated with X, Instagram, Meta, Xiaohongshu, or Eagle.
+The Eagle desktop app is required for direct library import, source-URL preservation, and the inspiration workflow, but not for basic local downloading. Save only media you own or have permission to archive. X-Eagle does not bypass logins, paywalls, DRM, or access controls. X-Eagle is an independent project and is not affiliated with X, Instagram, Meta, Xiaohongshu/RedNote, or Eagle.
 
 ## Permission justifications
 
@@ -38,14 +38,14 @@ The Eagle desktop app is required for direct library import, source-URL preserva
 - `scripting`: Used together with `activeTab` to play the full-screen celebration. When a save succeeds and the active tab has no X-Eagle content script, the extension injects `rain_player.js` — a small, self-contained animation player — into that tab. Injection targets only the current active tab, happens only in response to the user's click, and the injected script is removed automatically when the animation finishes.
 - Network (AI model): on first use of the AI cut tool, the extension downloads a ~4.5 MB public U2-Net segmentation model from a CDN and caches it locally for offline reuse. The model is a public file, not user data; user photos are never uploaded anywhere.
 - `alarms`: Retries pending local Eagle imports once per minute when Eagle was unavailable.
-- Supported-site host access: Adds the user-facing save button and reads the selected post's public media fields and source URL on X, Instagram, and Xiaohongshu.
+- Supported-site host access: Adds the user-facing save button and reads the selected post's public media fields and source URL on X, Instagram, and Xiaohongshu/RedNote.
 - Media CDN host access (pbs.twimg.com, video.twimg.com, cdninstagram.com, fbcdn.net, xhscdn.com, xhscdn.net, xhsimg.com): used only in the no-Eagle download fallback to fetch the selected media file so it can be written to the user's chosen folder.
 - `localhost:41595` and `127.0.0.1:41595`: Sends the user's selected media URL and source metadata to the Eagle desktop app on the same computer.
 
 ## Reviewer test instructions
 
 1. Install and open the Eagle desktop app.
-2. Install X-Eagle and open a public post containing one or more images or a video on X, Instagram, or Xiaohongshu.
+2. Install X-Eagle and open a public post containing one or more images or a video on X, Instagram, or Xiaohongshu/RedNote.
 3. Click the cat button in the post action row.
 4. Confirm that all media from the selected post appears in Eagle's Unsorted area and that the original post URL is present.
 5. To test the no-Eagle download fallback: close Eagle, open X-Eagle Settings, confirm "Save to a folder" is selected, click "Choose folder…" and pick any directory, then click the cat button on a post. Confirm the post's media files appear in that directory. (If no folder was chosen, files fall back to Chrome's Downloads folder under `X-Eagle/`.)

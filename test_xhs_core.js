@@ -72,6 +72,10 @@ assert.deepEqual(core.noteFromUrl("https://www.xiaohongshu.com/discovery/item/6a
   noteId: "6a7d592c000000003301107b",
   website: "https://www.xiaohongshu.com/explore/6a7d592c000000003301107b"
 });
+assert.deepEqual(core.noteFromUrl("https://www.rednote.com/explore/6a7d592c000000003301107b"), {
+  noteId: "6a7d592c000000003301107b",
+  website: "https://www.rednote.com/explore/6a7d592c000000003301107b"
+});
 assert.equal(core.noteFromUrl("https://example.com/explore/69669b5c000000001a0330c7"), null);
 
 console.log("xhs core tests: OK");

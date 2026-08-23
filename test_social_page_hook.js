@@ -39,6 +39,7 @@ async function run(hostname, apiPath, body, expectedEvent) {
 (async () => {
   await run("www.instagram.com", "/graphql/query", '{"code":"ABC123","image_versions2":{}}', "x-eagle:instagram-response");
   await run("www.xiaohongshu.com", "/api/sns/web/v1/feed", '{"noteId":"69669b5c000000001a0330c7","imageList":[]}', "x-eagle:xhs-response");
+  await run("www.rednote.com", "/api/sns/web/v1/feed", '{"noteId":"69669b5c000000001a0330c7","imageList":[]}', "x-eagle:xhs-response");
   console.log("social page hook tests: OK");
 })().catch((error) => {
   console.error(error);

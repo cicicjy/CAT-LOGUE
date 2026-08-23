@@ -62,7 +62,8 @@ function senderPlatform(value) {
     const hostname = new URL(String(value || "")).hostname.toLowerCase();
     if (hostname === "x.com" || hostname === "www.x.com" || hostname === "twitter.com" || hostname === "www.twitter.com") return "x";
     if (hostname === "instagram.com" || hostname === "www.instagram.com") return "instagram";
-    if (hostname === "xiaohongshu.com" || hostname.endsWith(".xiaohongshu.com")) return "xiaohongshu";
+    if (hostname === "xiaohongshu.com" || hostname.endsWith(".xiaohongshu.com") ||
+      hostname === "rednote.com" || hostname.endsWith(".rednote.com")) return "xiaohongshu";
     return "";
   } catch (_error) {
     return "";

@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.9.1 — 2026-08-23
+
+- Restored Xiaohongshu/RedNote support after the web app moved to `rednote.com`; content scripts, API response capture, note URL parsing and host permissions now cover both domains.
+
 ## 3.9.0 — 2026-08-19
 
 - **No-Eagle download mode**: when Eagle isn't running, clicking the cat downloads the post's media instead of failing. Settings now ask one question — "When Eagle isn't running, clicking the cat will:" — with three clear choices: **Save to a folder** (default), **Ask me each time**, or **Wait for Eagle** (the old queue behavior). In download mode the save is basic: a "Downloaded" toast and the cat-rain celebration, no inspiration panel, no queue.
