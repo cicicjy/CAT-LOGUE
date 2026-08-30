@@ -46,4 +46,61 @@ assert.equal(records[0].media[1].url, "https://video.twimg.com/high.mp4");
 assert.equal(mediaCore.parseResponseBody(JSON.stringify(fixture)).length, 1);
 assert.deepEqual(mediaCore.parseResponseBody("not json"), []);
 
+const outerId = "1888888888888888888";
+const quotedId = "1777777777777777777";
+const quotedRecord = {
+  tweetId: quotedId,
+  media: [{ kind: "video", url: "https://video.twimg.com/quoted.mp4", extension: "mp4" }]
+};
+const directRecord = {
+  tweetId: outerId,
+  media: [{ kind: "photo", url: "https://pbs.twimg.com/media/direct.jpg", extension: "jpg" }]
+};
+const recordCache = new Map([[quotedId, quotedRecord]]);
+assert.equal(
+  mediaCore.preferredTweetRecord(outerId, [outerId, quotedId], recordCache),
+  quotedRecord,
+  "a quote post falls through from the media-less outer tweet to the linked original tweet"
+);
+recordCache.set(outerId, directRecord);
+assert.equal(
+  mediaCore.preferredTweetRecord(outerId, [quotedId], recordCache),
+  directRecord,
+  "an outer tweet with its own media remains the first choice"
+);
+assert.equal(mediaCore.preferredTweetRecord(outerId, ["invalid"], new Map()), null);
+
+const relationshipRecord = mediaCore.tweetRecord({
+  rest_id: outerId,
+  legacy: {
+    full_text: "outer quote without its own media",
+    quoted_status_id_str: quotedId
+  }
+});
+assert.deepEqual(relationshipRecord.media, []);
+assert.deepEqual(relationshipRecord.relatedTweetIds, [quotedId]);
+const relationshipCache = new Map([
+  [outerId, relationshipRecord],
+  [quotedId, quotedRecord]
+]);
+assert.equal(
+  mediaCore.preferredTweetRecord(outerId, [outerId], relationshipCache),
+  quotedRecord,
+  "a media-less quote record follows its API relationship to the original media record"
+);
+
+const modernRecord = mediaCore.tweetRecord({
+  rest_id: "1666666666666666666",
+  legacy: { full_text: "new media shape" },
+  mediaDetails: [{
+    media_type: "video",
+    videoInfo: {
+      variants: [
+        { contentType: "video/mp4", bitrate: 832000, url: "https://video.twimg.com/modern.mp4" }
+      ]
+    }
+  }]
+});
+assert.equal(modernRecord.media[0].url, "https://video.twimg.com/modern.mp4");
+
 console.log("media core tests: OK");

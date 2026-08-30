@@ -44,7 +44,9 @@ async function setDirHandle(handle) {
 
 function updateFolderRow() {
   const isFolder = document.querySelector('input[name="noEagle"]:checked').value === "folder";
-  document.getElementById("downloadFolderRow").hidden = !isFolder;
+  const card = document.getElementById("folderSetupCard");
+  card.classList.toggle("inactive", !isFolder);
+  card.dataset.active = String(isFolder);
 }
 
 function syncRadioActive() {
@@ -74,9 +76,9 @@ async function refreshFolderName() {
     const handle = await getDirHandle();
     name.textContent = handle
       ? "Saving to “" + handle.name + "”"
-      : "No folder chosen yet — files fall back to your Downloads folder.";
+      : "Using Downloads";
   } catch (_error) {
-    name.textContent = "No folder chosen yet — files fall back to your Downloads folder.";
+    name.textContent = "Using Downloads";
   }
 }
 
@@ -206,9 +208,9 @@ async function petResetNow() {
   petPreview.src = "assets/cat-success.png";
   petIconRow.hidden = true;
   petStyleBlock.hidden = true;
+  petAdvanced.hidden = true;
   petEdit.hidden = true;
   petFlash("Default cat restored");
-  catRain(chrome.runtime.getURL("assets/cat-success.png"));
 }
 
 petUpload.addEventListener("click", () => petFile.click());
@@ -231,10 +233,12 @@ const cutTolerance = document.getElementById("cutTolerance");
 const cutZoomInput = document.getElementById("cutZoom");
 const cutCancel = document.getElementById("cutCancel");
 const cutUse = document.getElementById("cutUse");
+const cutAiButton = cutModal.querySelector('[data-tool="ai"]');
 const petEdit = document.getElementById("petEdit");
 const petIconRow = document.getElementById("petIconRow");
 const petIconPreview = document.getElementById("petIconPreview");
 const petIconScaleInput = document.getElementById("petIconScale");
+const petAdvanced = document.getElementById("petAdvanced");
 
 let editCanvas = null; // 640x640 editing target (the cutout result lives here)
 let cutCtx = null; // editCanvas 2d context
@@ -246,6 +250,16 @@ let cutPointer = null;
 let cutViewZoom = 1;
 let cutViewPanX = 0;
 let cutViewPanY = 0;
+let aiBusy = false;
+
+function aiSetBusy(busy) {
+  aiBusy = Boolean(busy);
+  cutModal.setAttribute("aria-busy", String(aiBusy));
+  for (const control of cutModal.querySelectorAll("button, input")) {
+    control.disabled = aiBusy;
+  }
+  if (cutAiButton) cutAiButton.textContent = aiBusy ? "AI cutting…" : "AI cut";
+}
 
 function cutPushState() {
   if (cutStack.length >= 10) cutStack.shift();
@@ -285,7 +299,7 @@ function cutOpenFrom(source, w, h) {
   editCanvas = document.createElement("canvas");
   editCanvas.width = CUT_SIZE;
   editCanvas.height = CUT_SIZE;
-  cutCtx = editCanvas.getContext("2d");
+  cutCtx = editCanvas.getContext("2d", { willReadFrequently: true });
   cutCtx.imageSmoothingEnabled = true;
   cutCtx.imageSmoothingQuality = "high";
   const base = Math.min(CUT_SIZE / w, CUT_SIZE / h);
@@ -354,6 +368,7 @@ function cutMutate(operation, push) {
 }
 
 function closeCutModal() {
+  if (aiBusy) return;
   cutModal.hidden = true;
   if (petObjectUrl) { URL.revokeObjectURL(petObjectUrl); petObjectUrl = ""; }
   petUpload.focus();
@@ -487,14 +502,13 @@ function cutAutoCut(button) {
 }
 
 // --- AI cut (U2-Net local segmentation) ---------------------------------------
-// Downloads the small u2netp ONNX model once (cached in the Cache API), runs it
-// locally through onnxruntime-web's single-threaded WASM backend, and applies
-// the subject mask as the cutout's alpha. Nothing leaves the device.
+// Uses the packaged u2netp ONNX model and ONNX Runtime WASM backend, then
+// applies the subject mask as the cutout's alpha. Nothing leaves the device.
 
 async function aiCut(button) {
   if (aiBusy || !cutCtx) return;
   aiSetBusy(true);
-  cutHintSet("AI cut in progress… (first use downloads the ~4.5 MB model)");
+  cutHintSet("AI cut in progress… loading the on-device model");
   cutTooltip("处理中…", button);
   try {
     const session = await PetCore.getAiSession();
@@ -507,7 +521,7 @@ async function aiCut(button) {
     cutHintSet("AI cut done — clean up the edges with the Erase/Restore brushes");
     cutTooltip("完成！用笔刷修边", button);
   } catch (error) {
-    petFlash(error && error.message ? error.message : "AI cut failed — check your connection and retry", true);
+    petFlash(error && error.message ? error.message : "AI cut failed — try again", true);
   } finally {
     aiSetBusy(false);
   }
@@ -579,72 +593,84 @@ function catRain(imageSrc) {
   const overlay = document.createElement("div");
   overlay.className = "x-cat-rain";
   overlay.setAttribute("aria-hidden", "true");
-  const count = 500;
+  const count = 48;
   const viewportW = window.innerWidth || 1200;
   const viewportH = window.innerHeight || 800;
-  const baseSize = Math.max(44, Math.sqrt((viewportW * viewportH) / count) * 1.62);
-  const horizontalStep = baseSize * 0.64;
-  const verticalStep = baseSize * 0.60;
-  const cols = Math.max(1, Math.ceil(viewportW / horizontalStep) + 1);
-  const rows = Math.max(1, Math.ceil(viewportH / verticalStep));
-  const slotCount = Math.min(count, cols * rows);
-  const rowDelay = 220;
-  const collisionCell = baseSize * 2.2;
+  const baseSize = Math.max(42, Math.min(72, Math.min(viewportW, viewportH) * 0.064));
+  const slotCount = count;
+  const collisionCell = baseSize * 4.8;
   const fragment = document.createDocumentFragment();
   const drops = [];
   const start = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const largeCount = Math.round(slotCount * 0.15);
-  const mediumCount = Math.round(slotCount * 0.50);
+  const largeCount = Math.round(slotCount * 0.25);
+  const mediumCount = Math.round(slotCount * 0.40);
   const sizeTiers = Array.from({ length: slotCount }, (_value, index) => (
     index < largeCount ? "large" : index < largeCount + mediumCount ? "medium" : "small"
   )).sort(() => Math.random() - 0.5);
   const variedSize = (index) => {
     const tier = sizeTiers[index];
-    if (tier === "large") return baseSize * (1.80 + Math.random() * 0.40);
-    if (tier === "medium") return baseSize * (0.70 + Math.random() * 0.35);
-    return baseSize * (0.22 + Math.random() * 0.10);
+    if (tier === "large") return baseSize * (3.50 + Math.random() * 1.10);
+    if (tier === "medium") return baseSize * (1.65 + Math.random() * 0.75);
+    return baseSize * (0.72 + Math.random() * 0.52);
   };
-  for (let layer = 0; layer < rows; layer += 1) {
-    const row = rows - 1 - layer;
-    const columns = Array.from({ length: cols }, (_value, index) => index)
-      .sort(() => Math.random() - 0.5);
-    for (const col of columns) {
-      if (drops.length >= slotCount) break;
-      const img = document.createElement("img");
-      img.className = "x-cat-rain-drop";
-      img.src = imageSrc;
-      img.alt = "";
-      const size = variedSize(drops.length);
-      const stagger = (row % 2) * horizontalStep * 0.5;
-      const jitterX = (Math.random() - 0.5) * horizontalStep * 0.28;
-      const jitterY = (Math.random() - 0.5) * verticalStep * 0.24;
-      const centerX = (col - 0.35) * horizontalStep + stagger + jitterX;
-      const centerY = (row + 0.48) * verticalStep + jitterY;
-      const slotX = centerX - size / 2;
-      const slotY = centerY - size / 2;
-      img.style.width = size.toFixed(1) + "px";
-      img.style.height = size.toFixed(1) + "px";
-      fragment.appendChild(img);
-      drops.push({
-        el: img,
-        index: drops.length,
-        size,
-        x: slotX,
-        y: -size - 30 - Math.random() * 80,
-        targetX: slotX,
-        targetY: slotY,
-        vx: (Math.random() * 2 - 1) * 0.35,
-        vy: 1.5 + Math.random() * 1.2,
-        rot: (Math.random() * 2 - 1) * 12,
-        rotV: (Math.random() * 2 - 1) * 2.2,
-        gravity: 0.2 + Math.random() * 0.08,
-        landY: slotY,
-        start: start + layer * rowDelay + Math.random() * 90,
-        started: false,
-        resting: false,
-        opacity: 0
-      });
+  const placementOrder = Array.from({ length: slotCount }, (_value, index) => ({
+    index,
+    size: variedSize(index)
+  })).sort((a, b) => b.size - a.size);
+  const targetSlots = new Array(slotCount);
+  const placed = [];
+  for (const item of placementOrder) {
+    let best = null;
+    let bestClearance = -Infinity;
+    const edgeOverflow = item.size * 0.08;
+    for (let attempt = 0; attempt < 120; attempt += 1) {
+      const x = -edgeOverflow + Math.random() * Math.max(1, viewportW - item.size + edgeOverflow * 2);
+      const y = -edgeOverflow + Math.random() * Math.max(1, viewportH - item.size + edgeOverflow * 2);
+      const centerX = x + item.size / 2;
+      const centerY = y + item.size / 2;
+      let clearance = Infinity;
+      for (const other of placed) {
+        const distance = Math.hypot(centerX - other.centerX, centerY - other.centerY);
+        clearance = Math.min(clearance, distance - (item.size + other.size) * 0.5);
+      }
+      if (clearance > bestClearance) {
+        best = { x, y, centerX, centerY, size: item.size };
+        bestClearance = clearance;
+      }
+      if (clearance >= baseSize * 0.18) break;
     }
+    targetSlots[item.index] = best;
+    placed.push(best);
+  }
+  for (let index = 0; index < slotCount; index += 1) {
+    const target = targetSlots[index];
+    const img = document.createElement("img");
+    img.className = "x-cat-rain-drop";
+    img.src = imageSrc;
+    img.alt = "";
+    img.style.width = target.size.toFixed(1) + "px";
+    img.style.height = target.size.toFixed(1) + "px";
+    fragment.appendChild(img);
+    const layer = Math.round((1 - target.centerY / Math.max(1, viewportH)) * 5);
+    drops.push({
+      el: img,
+      index,
+      size: target.size,
+      x: target.x,
+      y: -target.size - 30 - Math.random() * 80,
+      targetX: target.x,
+      targetY: target.y,
+      vx: (Math.random() * 2 - 1) * 0.35,
+      vy: 1.5 + Math.random() * 1.2,
+      rot: (Math.random() * 2 - 1) * 12,
+      rotV: (Math.random() * 2 - 1) * 2.2,
+      gravity: 0.2 + Math.random() * 0.08,
+      landY: target.y,
+      start: start + layer * 170 + Math.random() * 110,
+      started: false,
+      resting: false,
+      opacity: 0
+    });
   }
   overlay.appendChild(fragment);
   document.documentElement.appendChild(overlay);
@@ -660,7 +686,7 @@ function catRain(imageSrc) {
   const HOLD_MS = 650;
   const FADE_MS = 350;
   const FORCE_FADE_AFTER_MS = 900;
-  const forceFadeAt = start + (rows - 1) * rowDelay + 90 + FORCE_FADE_AFTER_MS;
+  const forceFadeAt = Math.max(...drops.map((drop) => drop.start)) + FORCE_FADE_AFTER_MS;
   const resolveCollisions = () => {
     const buckets = new Map();
     for (const d of drops) {
@@ -687,7 +713,7 @@ function catRain(imageSrc) {
               let dx = bx - ax;
               let dy = by - ay;
               let distance = Math.hypot(dx, dy);
-              const minimum = (a.size + b.size) * 0.33;
+              const minimum = (a.size + b.size) * 0.48;
               if (distance >= minimum) continue;
               if (!distance) { dx = 0.01; dy = -0.01; distance = Math.hypot(dx, dy); }
               const nx = dx / distance;
@@ -881,7 +907,7 @@ function renderIconPreview() {
       const probe = document.createElement("canvas");
       probe.width = img.naturalWidth;
       probe.height = img.naturalHeight;
-      const pctx = probe.getContext("2d");
+      const pctx = probe.getContext("2d", { willReadFrequently: true });
       if (!pctx) return;
       pctx.drawImage(img, 0, 0);
       const pixels = pctx.getImageData(0, 0, probe.width, probe.height).data;
@@ -954,6 +980,7 @@ function refreshPetUI() {
       petPreview.src = petCutoutLarge;
       petIconRow.hidden = false;
       petStyleBlock.hidden = false;
+      petAdvanced.hidden = false;
       petEdit.hidden = false;
       petIconScaleInput.value = Math.round((petIconScale || 0.9) * 100);
       petIconSourceUrl = petCutoutLarge;
@@ -969,6 +996,7 @@ function refreshPetUI() {
     } else {
       petIconRow.hidden = true;
       petStyleBlock.hidden = true;
+      petAdvanced.hidden = true;
       petEdit.hidden = true;
       petPreview.src = "assets/cat-success.png";
       petIconSourceUrl = "";

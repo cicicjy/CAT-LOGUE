@@ -19,7 +19,12 @@
     try {
       const url = new URL(String(urlLike || ""), location.href);
       if (url.hostname !== location.hostname) return false;
-      return /(?:\/api\/|\/graphql|\/ajax\/)/i.test(url.pathname);
+      const path = url.pathname;
+      if (platform === "instagram") {
+        return /^\/graphql\/query\/?$/i.test(path) ||
+          /^\/api\/v1\/(?:media\/[^/]+\/info|feed\/(?:timeline|user|tag|saved)|clips\/user)\/?/i.test(path);
+      }
+      return /^\/api\/sns\/web\/v1\/(?:feed|homefeed|search\/notes|note\/|user_posted)/i.test(path);
     } catch (_error) {
       return false;
     }
@@ -28,9 +33,13 @@
   function interesting(body) {
     if (!body || body.length < 20) return false;
     if (platform === "instagram") {
-      return /"(?:image_versions2|video_versions|carousel_media|display_url|shortcode|code)"/.test(body);
+      const hasPostId = /"(?:shortcode|code)"/.test(body);
+      const hasPostMedia = /"(?:image_versions2|video_versions|carousel_media|display_url)"/.test(body);
+      return hasPostId && hasPostMedia;
     }
-    return /"(?:imageList|image_list|video|noteId|note_id|masterUrl|master_url)"/.test(body);
+    const hasNoteId = /"(?:noteId|note_id)"/.test(body);
+    const hasNoteMedia = /"(?:imageList|image_list|video|masterUrl|master_url)"/.test(body);
+    return hasNoteId && hasNoteMedia;
   }
 
   function emit(url, body) {

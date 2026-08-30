@@ -1,4 +1,4 @@
-# X-Eagle Product Context
+# CAT·LOGUE Product Context
 
 ## Register
 
@@ -10,7 +10,7 @@ Creators, researchers, designers, and reference collectors who browse X, Instagr
 
 ## Product Purpose
 
-X-Eagle turns media collection into a fast, trustworthy one-click action. It preserves source context, supports batch media, keeps the workflow local-first, and adds a customizable pet as lightweight feedback rather than decoration that competes with the task.
+CAT·LOGUE turns media collection into a fast, trustworthy one-click action. It preserves source context, supports batch media, keeps the workflow local-first, and adds a customizable pet as lightweight feedback rather than decoration that competes with the task.
 
 ## Brand Personality
 
@@ -31,7 +31,7 @@ Playful, relaxed, direct, and slightly eccentric. Artier display lettering, the 
 - **Bold identity, restrained controls:** use lavender as the supporting field and fluorescent green for the title sheet and thin printed edge; keep action styling simple and consistent.
 - **Compact by default:** use tight 4 px-based spacing and avoid empty vertical bands in the browser popup.
 - **Local-first trust:** connection and privacy status should remain visible without dominating the interface.
-- **Pet with purpose:** every pet replacement and default restore restarts the full-screen celebration with the latest pet. It uses a shuffled 15% large / 50% medium / 35% small mix, a 10× size range, close collision packing, and an irregular bottom-to-top pile before the whole layer clears about one second after filling the viewport.
+- **Pet with purpose:** uploading a pet plays one sparse full-screen preview with about 48 pets, a strong 25% large / 40% medium / 35% small hierarchy, and irregular open-space placement rather than a packed grid. The whole layer clears together after its final hold. Restoring the default pet updates the UI quietly without an animation.
 
 ## Accessibility & Inclusion
 

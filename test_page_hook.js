@@ -47,9 +47,13 @@ vm.runInNewContext(source, {
   const xhr = new FakeXHR();
   xhr.open("GET", "https://x.com/i/api/graphql/query/HomeTimeline");
   xhr.fire("load");
+  const modernXhr = new FakeXHR();
+  modernXhr.responseText = '{"mediaDetails":[{"videoInfo":{"variants":[]}}]}';
+  modernXhr.open("GET", "https://x.com/i/api/graphql/query/TweetResultsByRestIds");
+  modernXhr.fire("load");
   await window.fetch("https://x.com/i/api/graphql/query/TweetDetail");
   await new Promise((resolve) => setTimeout(resolve, 0));
-  assert.equal(events.length, 2);
+  assert.equal(events.length, 3);
   assert.equal(events.every((event) => event.type === "x-eagle:tweet-response"), true);
   console.log("page hook tests: OK");
 })().catch((error) => {

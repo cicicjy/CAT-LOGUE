@@ -1,5 +1,41 @@
 # Changelog
 
+## 3.9.7 — 2026-08-30
+
+- Removed the supported-site brand list from public Store copy and first-screen UI text to address the Chrome Web Store Yellow Argon keyword-stuffing rejection.
+- Updated the Store submission guide, privacy disclosures and reviewer instructions to match the packaged runtime and actual permission behavior.
+- Prepared a new versioned package and concise Store copy for resubmission after the rejected 3.9.6 draft.
+
+## 3.9.6 — 2026-08-30
+
+- Replaced the popup hero's destination-led “Save to Eagle.” copy with the CAT·LOGUE brand line “Catalogue your finds.” while keeping the functional Eagle connection status explicit.
+
+## 3.9.5 — 2026-08-30
+
+- Renamed the extension from X-Eagle to **CAT·LOGUE** across the manifest, popup, Settings, save annotations, download folder, Store listing and privacy policy.
+- Preserved the existing internal `x-eagle-*` event, CSS and storage identifiers so upgrades keep user settings and remain compatible with already-open pages.
+
+## 3.9.4 — 2026-08-30
+
+- Fixed the Settings AI cut action failing with `ReferenceError: aiBusy is not defined` by restoring a single in-flight guard and disabling editor controls during inference.
+- Marked pixel-reading canvas contexts with `willReadFrequently` to remove Chrome's repeated-readback performance warning.
+- Updated AI progress/error copy to reflect the packaged on-device model rather than a network download.
+
+## 3.9.3 — 2026-08-30
+
+- Prepared a Chrome Web Store review build with a concise, non-keyword-stuffed listing and aligned privacy/permission disclosures.
+- Bundled the U2-Net model and all ONNX Runtime WebAssembly files inside the extension; pet background removal no longer downloads remote runtime code or model data.
+- Restricted social response hooks to public post/timeline media shapes and excluded direct-message and inbox endpoints.
+- Restoring the default pet now updates the UI without playing the full-screen pet-rain animation; uploading a custom pet still previews it once.
+- Shortened the manifest summary and increased the extension version to 3.9.3 for resubmission.
+
+## 3.9.2 — 2026-08-23
+
+- Custom-pet and Restore default celebrations now share one sparse reference composition: about 48 cats, a pronounced 25% large / 40% medium / 35% small size mix, and irregular full-screen placement that actively searches for open space instead of filling a grid.
+- Fixed X quote posts whose visible video belongs to the embedded original post: the outer post now falls through to the linked media record and saves with the original video's source URL instead of showing “Media is not ready.”
+- Rebuilt the popup around the calmer Settings-page system: one clean acid-yellow hero, Helvetica/Georgia editorial type, simpler status and pet controls, and a quiet settings row. The tilted paperclip card and stacked decorative surfaces are gone.
+- Reordered Settings around a first-screen Quick setup: folder selection and pet upload now sit side by side, fallback behavior and file details follow underneath, advanced pet appearance stays hidden until needed, and the old 01/02/03 explainer grid is condensed into one closed “How saving works” row.
+
 ## 3.9.1 — 2026-08-23
 
 - Restored Xiaohongshu/RedNote support after the web app moved to `rednote.com`; content scripts, API response capture, note URL parsing, feed-card scanning and the RedNote CDN host permissions now cover both domains.

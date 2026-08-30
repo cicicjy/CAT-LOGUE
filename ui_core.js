@@ -112,72 +112,84 @@
       const overlay = document.createElement("div");
       overlay.className = "x-cat-rain";
       overlay.setAttribute("aria-hidden", "true");
-      const count = 500;
+      const count = 48;
       const viewportW = window.innerWidth || 1200;
       const viewportH = window.innerHeight || 800;
-      const baseSize = Math.max(44, Math.sqrt((viewportW * viewportH) / count) * 1.62);
-      const horizontalStep = baseSize * 0.64;
-      const verticalStep = baseSize * 0.60;
-      const cols = Math.max(1, Math.ceil(viewportW / horizontalStep) + 1);
-      const rows = Math.max(1, Math.ceil(viewportH / verticalStep));
-      const slotCount = Math.min(count, cols * rows);
-      const rowDelay = 220;
-      const collisionCell = baseSize * 2.2;
+      const baseSize = Math.max(42, Math.min(72, Math.min(viewportW, viewportH) * 0.064));
+      const slotCount = count;
+      const collisionCell = baseSize * 4.8;
       const fragment = document.createDocumentFragment();
       const drops = [];
       const start = typeof performance !== "undefined" ? performance.now() : Date.now();
-      const largeCount = Math.round(slotCount * 0.15);
-      const mediumCount = Math.round(slotCount * 0.50);
+      const largeCount = Math.round(slotCount * 0.25);
+      const mediumCount = Math.round(slotCount * 0.40);
       const sizeTiers = Array.from({ length: slotCount }, (_value, index) => (
         index < largeCount ? "large" : index < largeCount + mediumCount ? "medium" : "small"
       )).sort(() => Math.random() - 0.5);
       const variedSize = (index) => {
         const tier = sizeTiers[index];
-        if (tier === "large") return baseSize * (1.80 + Math.random() * 0.40);
-        if (tier === "medium") return baseSize * (0.70 + Math.random() * 0.35);
-        return baseSize * (0.22 + Math.random() * 0.10);
+        if (tier === "large") return baseSize * (3.50 + Math.random() * 1.10);
+        if (tier === "medium") return baseSize * (1.65 + Math.random() * 0.75);
+        return baseSize * (0.72 + Math.random() * 0.52);
       };
-      for (let layer = 0; layer < rows; layer += 1) {
-        const row = rows - 1 - layer;
-        const columns = Array.from({ length: cols }, (_value, index) => index)
-          .sort(() => Math.random() - 0.5);
-        for (const col of columns) {
-          if (drops.length >= slotCount) break;
-          const img = document.createElement("img");
-          img.className = "x-cat-rain-drop";
-          img.src = imageSrc;
-          img.alt = "";
-          const size = variedSize(drops.length);
-          const stagger = (row % 2) * horizontalStep * 0.5;
-          const jitterX = (Math.random() - 0.5) * horizontalStep * 0.28;
-          const jitterY = (Math.random() - 0.5) * verticalStep * 0.24;
-          const centerX = (col - 0.35) * horizontalStep + stagger + jitterX;
-          const centerY = (row + 0.48) * verticalStep + jitterY;
-          const slotX = centerX - size / 2;
-          const slotY = centerY - size / 2;
-          img.style.width = size.toFixed(1) + "px";
-          img.style.height = size.toFixed(1) + "px";
-          fragment.appendChild(img);
-          drops.push({
-            el: img,
-            index: drops.length,
-            size,
-            x: slotX,
-            y: -size - 30 - Math.random() * 80,
-            targetX: slotX,
-            targetY: slotY,
-            vx: (Math.random() * 2 - 1) * 0.35,
-            vy: 1.5 + Math.random() * 1.2,
-            rot: (Math.random() * 2 - 1) * 12,
-            rotV: (Math.random() * 2 - 1) * 2.2,
-            gravity: 0.2 + Math.random() * 0.08,
-            landY: slotY,
-            start: start + layer * rowDelay + Math.random() * 90,
-            started: false,
-            resting: false,
-            opacity: 0
-          });
+      const placementOrder = Array.from({ length: slotCount }, (_value, index) => ({
+        index,
+        size: variedSize(index)
+      })).sort((a, b) => b.size - a.size);
+      const targetSlots = new Array(slotCount);
+      const placed = [];
+      for (const item of placementOrder) {
+        let best = null;
+        let bestClearance = -Infinity;
+        const edgeOverflow = item.size * 0.08;
+        for (let attempt = 0; attempt < 120; attempt += 1) {
+          const x = -edgeOverflow + Math.random() * Math.max(1, viewportW - item.size + edgeOverflow * 2);
+          const y = -edgeOverflow + Math.random() * Math.max(1, viewportH - item.size + edgeOverflow * 2);
+          const centerX = x + item.size / 2;
+          const centerY = y + item.size / 2;
+          let clearance = Infinity;
+          for (const other of placed) {
+            const distance = Math.hypot(centerX - other.centerX, centerY - other.centerY);
+            clearance = Math.min(clearance, distance - (item.size + other.size) * 0.5);
+          }
+          if (clearance > bestClearance) {
+            best = { x, y, centerX, centerY, size: item.size };
+            bestClearance = clearance;
+          }
+          if (clearance >= baseSize * 0.18) break;
         }
+        targetSlots[item.index] = best;
+        placed.push(best);
+      }
+      for (let index = 0; index < slotCount; index += 1) {
+        const target = targetSlots[index];
+        const img = document.createElement("img");
+        img.className = "x-cat-rain-drop";
+        img.src = imageSrc;
+        img.alt = "";
+        img.style.width = target.size.toFixed(1) + "px";
+        img.style.height = target.size.toFixed(1) + "px";
+        fragment.appendChild(img);
+        const layer = Math.round((1 - target.centerY / Math.max(1, viewportH)) * 5);
+        drops.push({
+          el: img,
+          index,
+          size: target.size,
+          x: target.x,
+          y: -target.size - 30 - Math.random() * 80,
+          targetX: target.x,
+          targetY: target.y,
+          vx: (Math.random() * 2 - 1) * 0.35,
+          vy: 1.5 + Math.random() * 1.2,
+          rot: (Math.random() * 2 - 1) * 12,
+          rotV: (Math.random() * 2 - 1) * 2.2,
+          gravity: 0.2 + Math.random() * 0.08,
+          landY: target.y,
+          start: start + layer * 170 + Math.random() * 110,
+          started: false,
+          resting: false,
+          opacity: 0
+        });
       }
       overlay.appendChild(fragment);
       document.documentElement.appendChild(overlay);
@@ -214,7 +226,7 @@
                   let dx = bx - ax;
                   let dy = by - ay;
                   let distance = Math.hypot(dx, dy);
-                  const minimum = (a.size + b.size) * 0.33;
+                  const minimum = (a.size + b.size) * 0.48;
                   if (distance >= minimum) continue;
                   if (!distance) { dx = 0.01; dy = -0.01; distance = Math.hypot(dx, dy); }
                   const nx = dx / distance;
@@ -240,7 +252,7 @@
       const HOLD_MS = 650;
       const FADE_MS = 350;
       const FORCE_FADE_AFTER_MS = 900;
-      const forceFadeAt = start + (rows - 1) * rowDelay + 90 + FORCE_FADE_AFTER_MS;
+      const forceFadeAt = Math.max(...drops.map((drop) => drop.start)) + FORCE_FADE_AFTER_MS;
       const frame = (t) => {
         if (runId !== catRainRunId) {
           cleanup();
@@ -446,8 +458,8 @@
     button.appendChild(real);
     if (!catUrl) {
       button.disabled = true;
-      button.title = "Refresh this page to reconnect X-Eagle";
-      button.setAttribute("aria-label", "Refresh this page to reconnect X-Eagle");
+      button.title = "Refresh this page to reconnect CAT·LOGUE";
+      button.setAttribute("aria-label", "Refresh this page to reconnect CAT·LOGUE");
     }
     return bindButton(button, onClick);
   }

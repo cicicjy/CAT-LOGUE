@@ -3,61 +3,52 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>X-Eagle</title>
+    <title>CAT·LOGUE</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body class="popup">
     <main class="popup-card">
       <header class="popup-masthead">
-        <span class="popup-brand">X—EAGLE</span>
-        <span class="popup-edition">PERSONAL ARCHIVE / 03</span>
+        <span class="popup-brand">CAT·LOGUE</span>
+        <span class="popup-edition">QUICK ARCHIVE</span>
       </header>
 
-      <section class="popup-cover" aria-label="X-Eagle">
-        <h1 class="popup-title">Everything to Eagle.</h1>
-        <p class="popup-note">Save media from X / IG / XHS.</p>
-
-        <figure class="popup-business-card" aria-hidden="true">
-          <svg class="popup-paperclip" viewBox="0 0 36 68" focusable="false">
-            <defs>
-              <linearGradient id="clip-metal" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#45454a"/>
-                <stop offset=".48" stop-color="#b8b8b3"/>
-                <stop offset="1" stop-color="#303035"/>
-              </linearGradient>
-            </defs>
-            <path d="M23 5c8 2 11 9 9 17l-8 30c-2 8-10 13-17 9-6-3-8-9-6-16l8-30c1-5 6-8 11-6 5 1 7 6 6 11l-8 29c-1 4-5 6-8 5-4-1-5-5-4-9l7-26" fill="none" stroke="url(#clip-metal)" stroke-width="3.6" stroke-linecap="round"/>
-          </svg>
-          <div class="popup-card-copy">
-            <span>PERSONAL MEDIA ARCHIVE</span>
-            <strong>X—EAGLE</strong>
-            <small>READY TO COLLECT</small>
-          </div>
-          <img src="assets/cat-success.png" alt="">
+      <section class="popup-cover" aria-label="CAT·LOGUE">
+        <div class="popup-lockup">
+          <p class="popup-kicker">Personal media archive</p>
+          <h1 class="popup-title"><span>Catalogue</span><em>your finds.</em></h1>
+        </div>
+        <figure class="popup-pet-mark">
+          <img id="popupPetPreview" src="assets/cat-success.png" alt="Current pet">
+          <figcaption>READY</figcaption>
         </figure>
       </section>
 
-      <div id="connection" class="connection-line" data-state="checking" role="status">
-        <span class="connection-dot" aria-hidden="true"></span>
-        <span id="eagle">Checking Eagle…</span>
-      </div>
+      <div class="popup-body">
+        <p class="popup-lead">Archive accessible post media in one click.</p>
 
-      <section class="popup-pet" aria-label="Your pet">
-        <div class="popup-pet-head">
-          <span>YOUR PET</span>
-          <img id="popupPetPreview" src="assets/cat-success.png" alt="Current pet">
+        <div id="connection" class="connection-line" data-state="checking" role="status">
+          <span class="connection-dot" aria-hidden="true"></span>
+          <span id="eagle">Checking Eagle…</span>
+          <button id="retry" class="connection-retry" type="button" hidden>Try again</button>
         </div>
-        <div class="popup-pet-actions">
-          <button type="button" id="popupPetUpload">Upload &amp; AI cut</button>
-          <button type="button" class="secondary" id="popupPetReset" hidden>Restore default</button>
-        </div>
-        <p class="popup-pet-note" id="popupPetNote" role="status">Upload a photo — the background is removed automatically.</p>
-        <input type="file" id="popupPetFile" accept="image/*" hidden>
+
+        <section class="popup-pet" aria-label="Your pet">
+          <div class="popup-pet-head">
+            <span>Your pet</span>
+          </div>
+          <div class="popup-pet-actions">
+            <button type="button" id="popupPetUpload">Upload &amp; AI cut</button>
+            <button type="button" class="secondary" id="popupPetReset" hidden>Restore default</button>
+          </div>
+          <p class="popup-pet-note" id="popupPetNote" role="status">Upload a photo. Background removed automatically.</p>
+          <input type="file" id="popupPetFile" accept="image/*" hidden>
+        </section>
+
         <div class="popup-actions">
           <button id="settings" type="button">Open settings <span aria-hidden="true">→</span></button>
-          <button id="retry" class="secondary" type="button" hidden>Try again</button>
         </div>
-      </section>
+      </div>
     </main>
     <script src="lib/ort.min.js"></script>
     <script src="pet_core.js"></script>

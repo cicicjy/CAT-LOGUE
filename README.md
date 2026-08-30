@@ -1,22 +1,22 @@
-# X-Eagle
+# CAT·LOGUE
 
 An independent Chrome extension for batch-saving media from X, Instagram, and Xiaohongshu/RedNote to a local Eagle library or, when Eagle is not running, to a local download destination.
 
 ## English
 
-X-Eagle adds a cat button to supported posts. When Eagle is running, one click sends every image or video in the current post to Eagle, preserves the original source URL, and places the items in Eagle's Unsorted area. When Eagle is not running, X-Eagle follows the fallback selected in Settings: save to a chosen folder, ask where to save each time, or wait and import when Eagle returns.
+CAT·LOGUE turns the posts worth keeping into a personal media catalogue. It adds a cat button to supported posts; one click saves every accessible image or video while preserving its source URL. When Eagle is unavailable, CAT·LOGUE follows the fallback selected in Settings: save to a chosen folder, ask where to save each time, or wait and import when Eagle returns.
 
 - Supports X posts, Instagram posts/Reels, and Xiaohongshu/RedNote notes.
 - Batch-saves all media in a post instead of only the currently visible asset.
 - Uses the largest image and highest available MP4 exposed by the page.
 - With Eagle running, sends selected media only to the local Eagle API at `localhost:41595`; no Chrome download or folder picker is involved.
 - Without Eagle, can save media to a folder chosen once in Settings, open the system Save As dialog each time, or keep a local retry task until Eagle returns.
-- If no folder has been chosen, or a saved folder permission is no longer available, downloads fall back to Chrome's Downloads folder under `X-Eagle/`.
+- If no folder has been chosen, or a saved folder permission is no longer available, downloads fall back to Chrome's Downloads folder under `CAT·LOGUE/`.
 - Eagle is optional for basic downloading and required only for direct library import, source-URL preservation, and the inspiration workflow.
 - On video/GIF posts there is an **inspiration flow**: the Eagle button saves the media to Eagle's Unsorted area immediately, then opens a translucent panel pre-filled with the current playback time. Pick one of your recently-used Eagle folders to move the save there (a lazily-loaded "全部文件夹" tree is available too), type what caught your eye, or simply do nothing — it stays in Unsorted with the time as the note. No folder is ever created automatically.
-- **Your own pet (v3.9)**: upload any photo in Settings, remove the background locally with **AI cut** (U2-Net segmentation, one click, soft edges) plus auto cut / magic wand / erase-restore brushes (or upload a transparent PNG), and your pet becomes the toolbar icon, the button's idle silhouette (platform-colored), the hover/success image, the success animation and the popup card. Processed and stored only on this device; the ~4.5 MB model downloads once on first use and is cached; restore the default cat anytime.
+- **Your own pet (v3.9)**: upload any photo in Settings, remove the background locally with **AI cut** (U2-Net segmentation, one click, soft edges) plus auto cut / magic wand / erase-restore brushes (or upload a transparent PNG), and your pet becomes the toolbar icon, the button's idle silhouette (platform-colored), the hover/success image, the preview animation and the popup card. The model and runtime ship with CAT·LOGUE; processing and storage stay on this device. Restore the default cat anytime.
 
-Save only media you own or have permission to archive. X-Eagle does not bypass logins, paywalls, DRM, or access controls. It is not affiliated with X, Instagram, Meta, Xiaohongshu, or Eagle.
+Save only media you own or have permission to archive. CAT·LOGUE does not bypass logins, paywalls, DRM, or access controls. It is not affiliated with X, Instagram, Meta, Xiaohongshu, or Eagle.
 
 See [PRIVACY.md](PRIVACY.md) for data handling and [STORE-LISTING.md](STORE-LISTING.md) for the Chrome Web Store draft. The project is released under the [MIT License](LICENSE).
 
@@ -52,7 +52,7 @@ node test_service_worker.js
 - 视频优先选择可用的最高画质 MP4。
 - Eagle 运行时：通过本机 `localhost:41595` API 直接导入，不经过 Chrome 下载，不弹出文件夹选择器。
 - Eagle 未运行时：可选“保存到指定文件夹”“每次询问保存位置”或“等待 Eagle”。
-- 未选文件夹或已保存的文件夹权限失效时，会降级到 Chrome 下载文件夹的 `X-Eagle/` 子目录。
+- 未选文件夹或已保存的文件夹权限失效时，会降级到 Chrome 下载文件夹的 `CAT·LOGUE/` 子目录。
 - 有 Eagle 时默认导入“未分类”，不会自动创建 Eagle 文件夹。
 - 原推文链接写入 Eagle 的“网址”字段。
 - 默认名称：`Untitled · Video/Image/GIF · 日期时间`；三平台的视频灵感模式使用「时间 + 描述」标题，例如输入 `01:23 匹配剪辑` 会得到 `01：23 · 匹配剪辑`（未输入描述时为 `01：23 · Video`；名字里的冒号用全角，因为 Eagle 会删掉英文冒号）。
@@ -65,7 +65,7 @@ node test_service_worker.js
   - 扩展工具栏图标（自动生成 16/32/48/128 四尺寸，带"大小"滑杆调到和其他插件图标视觉和谐）；
   - 帖子上按钮的**常驻剪影**（按平台配色：X 灰、Instagram 黑、小红书灰）；
   - 按钮点亮时的实体图、右上角成功动画、弹窗名片、设置页预览；
-  - AI 模型约 4.5MB，首次使用从 CDN 下载一次并缓存本地（之后离线可用），推理也在本机完成；全部不上传，随时可恢复默认猫，已打开页面免刷新生效。
+  - AI 模型和运行时随扩展一起打包，推理与素材存储都在本机完成，不会上传；随时可恢复默认猫，已打开页面免刷新生效。
 
 ### 灵感模式（v3.8+，X / Instagram / 小红书通用）
 
@@ -87,7 +87,7 @@ node test_service_worker.js
 
 1. 取消当前可能仍然打开的 Chrome“保存”对话框。
 2. 打开 Chrome 的“管理扩展程序”页面。
-3. 找到“X-Eagle”，点击“重新加载”。
+3. 找到“CAT·LOGUE”，点击“重新加载”。
 4. 重新加载已打开的 X、Instagram 和小红书/RedNote 页面，并同意新增的网站访问权限。
 
 如果是首次安装：打开开发者模式，点“加载已解压的扩展程序”，选择整个 `twitter-eagle-bridge` 文件夹。

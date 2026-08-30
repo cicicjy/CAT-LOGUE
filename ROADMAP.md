@@ -1,4 +1,4 @@
-# X-Eagle Roadmap
+# CAT·LOGUE Roadmap
 
 ## Custom Mascot Kit
 

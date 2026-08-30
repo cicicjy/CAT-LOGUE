@@ -177,7 +177,7 @@ async function importTask(task) {
   const settings = await getSettings();
   const platform = PLATFORM_INFO[task.platform] || PLATFORM_INFO.x;
   const tags = Array.from(new Set([platform.label, ...settings.tags].filter(Boolean)));
-  let annotation = "Imported directly by X-Eagle from " + platform.label;
+  let annotation = "Imported directly by CAT·LOGUE from " + platform.label;
   if (task.inspiration) {
     if (!tags.includes(INSPIRATION_TAG)) tags.push(INSPIRATION_TAG);
     // The locate token goes into the annotation so the fresh item can be found
@@ -228,10 +228,10 @@ async function retryPending() {
 // --- No-Eagle download mode --------------------------------------------------
 // When Eagle is not running (or the user forces it), media is downloaded to
 // the chosen location instead of imported: the Chrome download folder (under
-// X-Eagle/), a directory picked in Settings (File System Access handle), or
+// CAT·LOGUE/), a directory picked in Settings (File System Access handle), or
 // the system "save as" dialog every time.
 
-const DOWNLOAD_DIR_NAME = "X-Eagle";
+const DOWNLOAD_DIR_NAME = "CAT·LOGUE";
 
 async function eagleReachable() {
   try {
@@ -287,7 +287,7 @@ async function downloadOne(task, settings) {
       const dir = await saveDirHandle();
       if (dir) {
         // Directly inside the chosen directory — a FileSystemDirectoryHandle
-        // cannot create files with a "/" in the name, so no X-Eagle/ prefix.
+        // cannot create files with a "/" in the name, so no CAT·LOGUE/ prefix.
         const blob = await (await fetch(task.url)).blob();
         const handle = await dir.getFileHandle(baseName, { create: true });
         const writable = await handle.createWritable();
@@ -641,7 +641,7 @@ async function handleInspirationFinalize(payload) {
   const platform = PLATFORM_INFO[String(payload.platform || "")] || PLATFORM_INFO.x;
   const annotation = inspiration
     ? note
-    : "Imported directly by X-Eagle from " + platform.label;
+    : "Imported directly by CAT·LOGUE from " + platform.label;
   const items = await findItemsByToken(token);
   for (const item of items) {
     await eagleRequest("/api/item/update", {
@@ -683,7 +683,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message && message.type === "play-cat-rain") {
     // Full-screen celebration on the active tab, no matter the site: if the
-    // tab has an X-Eagle content script we message it; otherwise we inject the
+    // tab has a CAT·LOGUE content script we message it; otherwise we inject the
     // self-contained rain player (activeTab permission covers the current tab).
     chrome.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
       const tab = tabs && tabs[0];

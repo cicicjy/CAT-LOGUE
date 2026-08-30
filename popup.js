@@ -78,17 +78,6 @@ function refreshPetUI() {
       petPreview.classList.remove("pet");
       petReset.hidden = true;
     }
-    // Keep the tilted business card in sync too.
-    const card = document.querySelector(".popup-business-card img");
-    if (card) {
-      if (pet) {
-        card.src = pet;
-        card.classList.add("pet");
-      } else {
-        card.src = "assets/cat-success.png";
-        card.classList.remove("pet");
-      }
-    }
   });
 }
 
@@ -118,7 +107,7 @@ async function onPetFile(file) {
   if (!/^image\//.test(file.type || "")) { setPetNote("Please choose an image file", true); return; }
   if (file.size > 20 * 1024 * 1024) { setPetNote("That image is too large (max 20 MB)", true); return; }
   petUpload.disabled = true;
-  setPetNote("AI cut in progress… (first use downloads the ~4.5 MB model)");
+  setPetNote("AI cut in progress… (runs on this device)");
   try {
     const { source, w, h, objectUrl } = await loadBitmap(file);
     const assets = await PetCore.buildCutoutAssets(source, w, h);
@@ -151,7 +140,6 @@ petReset.addEventListener("click", async () => {
   await chrome.storage.local.remove(PET_KEYS);
   setPetNote("Default cat restored.");
   refreshPetUI();
-  await playPetRain();
 });
 
 refreshPetUI();

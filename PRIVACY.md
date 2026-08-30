@@ -1,57 +1,111 @@
-# X-Eagle Privacy Policy
+# CAT·LOGUE Privacy Policy
 
-Effective date: 2026-08-15
+Effective date: August 30, 2026
 
-X-Eagle is a client-side Chrome extension that lets a user send media from the currently open X, Instagram, or Xiaohongshu post to the user's local Eagle library. X-Eagle is not affiliated with X, Instagram, Meta, Xiaohongshu, or Eagle.
+CAT·LOGUE is a Chrome extension for archiving accessible images and videos from supported social posts to the Eagle desktop app on the same computer or to a local download destination selected by the user.
 
-## Information handled
+CAT·LOGUE is an independent project and is not affiliated with the services or desktop app it supports.
 
-When the user activates X-Eagle on a supported page, the extension temporarily processes:
+## Single purpose
 
-- the current page URL and the public post or note identifier;
-- media URLs exposed by that post;
-- the user's optional name prefix and Eagle tags;
-- an optional pet photo the user uploads in Settings (cropped, segmented, and stored only in Chrome's local storage on the user's device; never uploaded or transmitted);
-- on first use of the AI cut tool, a public U2-Net segmentation model (~4.5 MB) is downloaded from a CDN and cached locally; this is a public model file, not user data;
-- local import status and queued import tasks when Eagle is unavailable;
-- when Eagle is not running, the selected media file is downloaded to the destination the user configured (a folder chosen in Settings, or Chrome's Downloads folder) so the save still works without Eagle.
+CAT·LOGUE handles website content and page URLs only to provide its user-facing media-archiving workflow: showing an archive button on supported posts, identifying media in the post selected by the user, and saving that media to the local desktop app or the user's computer.
 
-The extension does not read passwords, cookies, private messages, authentication tokens, browser history, or content from unsupported sites.
+## Data CAT·LOGUE handles
 
-## Permissions
+### Supported-page and post data
 
-X-Eagle requests only the permissions its features require:
+While a supported site is open, CAT·LOGUE temporarily inspects relevant page data and public-post or timeline API responses made available to that browser session. It uses this data to locate post identifiers, source URLs and accessible image or video URLs and to place the archive button next to eligible posts. Response hooks are limited to post-media response shapes and exclude direct-message and inbox endpoints. CAT·LOGUE does not process personal communications.
 
-- `activeTab`: Used only for the full-screen celebration that plays on the active tab after a successful save. After the user clicks the save button, X-Eagle plays a short, transparent full-screen animation of the user's pet. If the active tab does not already have X-Eagle's content script (for example, the user is on an unsupported site), the `activeTab` permission lets the extension inject a small self-contained animation player into that tab for that one occasion. It grants temporary, one-time access to the current tab only, triggered solely by the user's own click.
-- `downloads`: Powers the built-in fallback for users without Eagle. When Eagle is not running, clicking the save button downloads the post's media instead of failing: files are saved to a folder the user picks once in Settings, or to Chrome's Downloads folder (optionally opening the system Save As dialog each time). The permission is exercised only when the user clicks the save button while Eagle is unavailable.
-- `scripting`: Used together with `activeTab` to play the full-screen celebration. When a save succeeds and the active tab has no X-Eagle content script, the extension injects `rain_player.js` — a small, self-contained animation player — into that tab. Injection targets only the current active tab, happens only in response to the user's click, and the injected script is removed automatically when the animation finishes.
-- `storage` and `alarms`: store settings/status/pending tasks in Chrome storage and retry pending local imports once per minute while Eagle is unavailable.
-- Host access (supported sites, media CDNs, and the local Eagle API): adds the save button and reads the selected post's public media fields; fetches the selected media only for the no-Eagle download fallback; sends the selected media URL and source metadata to the Eagle desktop app on the user's own computer.
+This processing occurs in the browser. Full page or API responses are not written to persistent extension storage or sent to the developer. Small in-memory media records are cleared when the tab is closed or reloaded.
 
-## How information is used
+### Data used for a requested save
 
-X-Eagle uses this information only to show its save control, identify the media in the selected post, preserve the original source URL when importing to Eagle, and either import the selected media into Eagle or save it to the user's configured local download destination. The extension stores settings, status, retry tasks, and the selected folder handle locally so the feature can work across restarts.
+After the user clicks the archive button, CAT·LOGUE processes:
 
-## Sharing and transmission
+- the selected post's source URL and identifier;
+- accessible image or video URLs and media type;
+- a generated filename, optional filename prefix and optional desktop-library tags;
+- the relevant platform referer needed to retrieve the selected media.
 
-When Eagle import is used, selected media URLs, the original post URL, the generated filename, tags, and the relevant platform referer are sent only to the Eagle application running on the user's own computer at `localhost:41595` or `127.0.0.1:41595`. X-Eagle has no developer-operated analytics, advertising, account, or upload server and does not sell or share user data with third parties.
+When the desktop app is unavailable and the user selected **Wait for Eagle**, the information required to retry that requested save may remain in a local retry task until it succeeds or is removed.
 
-Eagle may fetch the selected media directly from the source platform in order to import it. That local Eagle transfer is necessary for the extension's single purpose.
+### Settings and local files
 
-When Eagle is not running and the user's fallback setting is active, the selected media file is instead downloaded to the user's own computer — a folder chosen once in Settings, or Chrome's Downloads folder. It is never sent to any server operated by the developer.
+- Filename prefix, tags and unavailable-app behavior are stored with `chrome.storage.sync`. Depending on Chrome settings, the browser may sync these preferences through the user's signed-in Chrome profile.
+- Import status and retry tasks are stored in `chrome.storage.local` on the user's device.
+- A local download-directory handle chosen by the user is stored in the extension's IndexedDB storage. The handle gives CAT·LOGUE access only to the directory selected by the user, subject to browser permission controls.
+- An optional pet photo is processed into resized cutout assets and stored in `chrome.storage.local`. The source photo and processed assets are not uploaded by CAT·LOGUE.
+
+### Background removal
+
+The optional U2-Net ONNX model, ONNX Runtime JavaScript and required WebAssembly files are packaged inside the extension. When the user chooses **Upload & AI cut**, inference runs in the extension context. The pet photo and model input are not sent over the network.
+
+## How data is used
+
+CAT·LOGUE uses the data described above only to:
+
+- identify media in supported posts and show the archive control;
+- import user-selected media into the desktop app while preserving its source URL;
+- download user-selected media to the configured local destination;
+- retry a user-requested import when queue mode is selected;
+- store settings and optional pet customization;
+- run optional on-device background removal and its preview animation.
+
+CAT·LOGUE does not use this data for advertising, profiling, analytics, market research, credit decisions or any unrelated purpose.
+
+## Network destinations and disclosure
+
+CAT·LOGUE may communicate with the following destinations only as needed for the disclosed features:
+
+- **The supported social platform and its media CDN:** to inspect accessible public-post data in the current browser session and, for a local download, retrieve media selected by the user. External platform and CDN requests use HTTPS.
+- **Eagle on the same computer:** selected media URLs, source URL, generated filename, tags and required referer metadata are sent to `http://localhost:41595` or `http://127.0.0.1:41595`. These are local loopback addresses, not internet servers. The desktop app may then retrieve the selected media from its source platform to complete the import.
+- **Chrome Sync:** Chrome may sync preferences stored in `chrome.storage.sync` according to the user's browser and account settings.
+
+CAT·LOGUE has no developer-operated analytics, advertising, account, telemetry or upload server. The developer does not receive page URLs, post content, media URLs, pet photos, settings, library data or downloaded files.
+
+CAT·LOGUE does not sell user data. It does not share or transfer user data except where necessary to perform the user-requested workflow described in this policy, comply with applicable law, address security or abuse, or complete another transfer permitted by the Chrome Web Store User Data Policy.
+
+## Data CAT·LOGUE does not request
+
+CAT·LOGUE does not request Chrome's cookies, identity, history, geolocation, payment or browsing-history APIs. It does not ask for passwords or payment information. It does not inspect personal messages or inboxes and does not attempt to bypass logins, paywalls, DRM or access controls.
 
 ## Retention and deletion
 
-Settings, status, and pending retry tasks remain in Chrome storage until the user changes them, clears extension data, or uninstalls X-Eagle. Imported files and their metadata are controlled by the user's Eagle library.
+- In-memory supported-post records are cleared when the relevant tab is closed or reloaded.
+- Completed retry tasks are removed. Pending tasks remain in local extension storage until they succeed, extension data is cleared or the extension is uninstalled.
+- Pet assets remain in local extension storage until the user selects **Restore default**, clears extension data or uninstalls CAT·LOGUE.
+- Settings remain in Chrome storage until the user changes them, clears extension data or removes the extension. Synced-setting retention is also governed by Chrome Sync settings.
+- The selected directory handle remains in extension IndexedDB until it is replaced, extension data is cleared or CAT·LOGUE is uninstalled. Browser or operating-system controls may revoke access sooner.
+- Files imported into the desktop app or downloaded to the computer are controlled by the user and are not deleted when CAT·LOGUE is removed.
+- The packaged background-removal model and runtime contain no user data and are removed with the extension.
+
+Users can remove stored extension data by restoring the default pet where applicable, clearing the extension's data in Chrome, or uninstalling the extension. Files already saved to the desktop app or disk must be managed in those destinations.
+
+## Security
+
+All external network requests initiated by CAT·LOGUE use HTTPS. The only HTTP connection is to the local desktop API on the same computer. Executable JavaScript, WebAssembly and the background-removal model are packaged inside the extension. Pet processing runs in the extension context, and generated assets stay in local extension storage.
+
+No method of storage or transmission is guaranteed to be completely secure, but CAT·LOGUE limits access and retention to what is required for the disclosed features.
 
 ## User responsibility
 
-Users are responsible for confirming that they own or have permission to archive the media they save. X-Eagle does not bypass logins, paywalls, DRM, or access controls.
+Users are responsible for confirming that they own or have permission to archive the media they save.
 
-## Limited Use statement
+## Chrome Web Store Limited Use disclosure
 
-X-Eagle's use of website content and page URLs is limited to providing the user-facing media archiving feature described in the Chrome Web Store listing and in the extension interface. The data is not used for advertising, profiling, credit decisions, or unrelated purposes, and is not made available for human review by the developer.
+CAT·LOGUE's use of information received from Chrome APIs and supported websites complies with the Chrome Web Store User Data Policy, including its Limited Use requirements:
+
+- **Allowed use:** data is used only to provide or improve the disclosed single-purpose media-archiving features.
+- **Allowed transfer:** data is transferred only when necessary to provide those features, comply with applicable law, address security or abuse, or complete another transfer permitted by policy.
+- **Advertising prohibition:** data is not used or transferred for personalized, retargeted or interest-based advertising.
+- **Human access prohibition:** the developer does not allow humans to read user data except with the user's specific consent for support, when necessary for security, to comply with law, or after aggregation and anonymization for a permitted internal operation.
+
+## Changes to this policy
+
+If CAT·LOGUE's data practices materially change, this policy and the Chrome Web Store disclosures will be updated before the new practices are introduced. The effective date at the top identifies the latest revision.
 
 ## Contact
 
-For support or privacy questions, use the Issues page of the X-Eagle GitHub repository: https://github.com/cicicjy/x-eagle/issues
+For support or privacy questions, use the CAT·LOGUE GitHub Issues page:
+
+https://github.com/cicicjy/X-Eagle/issues

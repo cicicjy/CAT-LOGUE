@@ -240,7 +240,7 @@ function sendFolderList(recent) {
   assert.equal(eaglePayload.url, "https://video.twimg.com/high.mp4");
   assert.equal(eaglePayload.website, "https://x.com/i/status/1999999999999999999");
   assert.deepEqual(eaglePayload.tags, ["X", "Unsorted"]);
-  assert.equal(eaglePayload.annotation, "Imported directly by X-Eagle from X", "plain saves keep the default annotation");
+  assert.equal(eaglePayload.annotation, "Imported directly by CAT·LOGUE from X", "plain saves keep the default annotation");
   assert.equal(eaglePayload.folderId, undefined, "plain saves carry no folderId (Unsorted)");
 
   const instagram = await archive({
@@ -401,7 +401,7 @@ function sendFolderList(recent) {
   assert.equal(finalizeImg.kept, 1);
   assert.equal(
     updateRequests.at(-1).annotation,
-    "Imported directly by X-Eagle from X",
+    "Imported directly by CAT·LOGUE from X",
     "plain-save finalize restores the default annotation"
   );
 
@@ -410,8 +410,8 @@ function sendFolderList(recent) {
   // left alone).
   mockItems = [
     { id: "OLD_1", annotation: "", url: "https://old.example.com/1", isDeleted: false },
-    { id: "ITEM_6", annotation: "Imported directly by X-Eagle from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
-    { id: "ITEM_7", annotation: "Imported directly by X-Eagle from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
+    { id: "ITEM_6", annotation: "Imported directly by CAT·LOGUE from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
+    { id: "ITEM_7", annotation: "Imported directly by CAT·LOGUE from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
     { id: "OLD_2", annotation: "", url: "https://old.example.com/2", isDeleted: false }
   ];
   const discardWebsite = await sendMessage("inspiration-discard-website", {
@@ -456,7 +456,7 @@ function sendFolderList(recent) {
   };
 
   // "always" + default Chrome download folder: one chrome.downloads call with
-  // a relative X-Eagle/ filename, no Eagle import, no queue, no locate token.
+  // a relative CAT·LOGUE/ filename, no Eagle import, no queue, no locate token.
   syncData.set("downloadMode", "always");
   syncData.set("saveLocation", "default");
   const addFromUrlCount = eaglePayloads.length;
@@ -469,9 +469,9 @@ function sendFolderList(recent) {
   assert.equal(downloadCalls.length, 1, "chrome.downloads used");
   assert.deepEqual(downloadCalls.at(-1), {
     url: "https://video.twimg.com/high.mp4",
-    filename: "X-Eagle/x-1999999999999999999.mp4",
+    filename: "CAT·LOGUE/x-1999999999999999999.mp4",
     saveAs: false
-  }, "default location: relative X-Eagle/ filename, no save-as");
+  }, "default location: relative CAT·LOGUE/ filename, no save-as");
   assert.equal(eaglePayloads.length, addFromUrlCount, "no Eagle import in download mode");
 
   // "ask": save-as dialog every time.
@@ -487,7 +487,7 @@ function sendFolderList(recent) {
     postId: "2999999999999999999",
     media: [{ kind: "photo", url: "https://pbs.twimg.com/media/photo-id?format=webp&name=large" }]
   }, "https://x.com/home");
-  assert.equal(downloadCalls.at(-1).filename, "X-Eagle/x-2999999999999999999.webp", "format query drives the extension");
+  assert.equal(downloadCalls.at(-1).filename, "CAT·LOGUE/x-2999999999999999999.webp", "format query drives the extension");
 
   // "folder" with a stored handle: fetch the media and write it directly into
   // the chosen directory (basename only), no chrome.downloads at all.
@@ -510,7 +510,7 @@ function sendFolderList(recent) {
   assert.deepEqual(folderWrites.map((w) => w.name), [
     "instagram-DExample_12-1.jpg",
     "instagram-DExample_12-2.jpg"
-  ], "basename without X-Eagle/ prefix (handles cannot create / paths)");
+  ], "basename without CAT·LOGUE/ prefix (handles cannot create / paths)");
   assert.ok(folderWrites.every((w) => w.size === "fake-media".length), "blob written");
 
   // "folder" but no stored handle (e.g. browser restart lost permission):
@@ -521,7 +521,7 @@ function sendFolderList(recent) {
   assert.equal(folderFallback.downloaded, true);
   assert.equal(folderFallback.count, 1);
   assert.equal(downloadCalls.length, beforeFallback + 1, "falls back to chrome.downloads");
-  assert.equal(downloadCalls.at(-1).filename, "X-Eagle/x-1999999999999999999.mp4");
+  assert.equal(downloadCalls.at(-1).filename, "CAT·LOGUE/x-1999999999999999999.mp4");
 
   // "auto" + Eagle unreachable -> download branch.
   eagleOffline = true;

@@ -1,9 +1,9 @@
-/* global globalThis, ort */
+/* global chrome, globalThis, ort */
 // Shared pet-processing core used by both the Settings page (full cutout
 // editor) and the popup (one-click "Upload & AI cut"). Everything runs
-// locally: the u2netp model is downloaded once and cached (Cache API), the
-// onnxruntime WASM backend is single-threaded, and assets are stored only in
-// chrome.storage.local. Nothing is uploaded.
+// locally: the u2netp model and ONNX Runtime WASM files are packaged with the
+// extension, the backend is single-threaded, and generated assets are stored
+// only in chrome.storage.local. Nothing is uploaded.
 (function (root) {
   "use strict";
 
@@ -11,8 +11,17 @@
   const SILHOUETTE_SIZE = 128;
   const OUTLINE_RADIUS = 3; // stroke half-width in 128px space
   const OUTLINE_FILL = 0.82; // subject fills ~82% of the outline canvas (centered)
-  const AI_MODEL_URL = "https://cdn.jsdelivr.net/npm/free-background-remover@1.0.6/u2netp.onnx";
-  const AI_WASM_BASE = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/";
+  function runtimeUrl(path) {
+    try {
+      if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.getURL) {
+        return chrome.runtime.getURL(path);
+      }
+    } catch (_error) {}
+    return path;
+  }
+
+  const AI_MODEL_URL = runtimeUrl("lib/u2netp.onnx");
+  const AI_WASM_BASE = runtimeUrl("lib/");
   const AI_INPUT_SIZE = 320;
 
   let aiSessionPromise = null;
@@ -42,19 +51,9 @@
   }
 
   async function aiFetchModel() {
-    try {
-      const cache = await caches.open("x-eagle-ai");
-      const hit = await cache.match(AI_MODEL_URL);
-      if (hit) return await hit.arrayBuffer();
-    } catch (_error) {}
     const response = await fetch(AI_MODEL_URL);
-    if (!response.ok) throw new Error("Couldn't download the AI model (network issue?)");
-    const buffer = await response.arrayBuffer();
-    try {
-      const cache = await caches.open("x-eagle-ai");
-      await cache.put(AI_MODEL_URL, new Response(buffer));
-    } catch (_error) {}
-    return buffer;
+    if (!response.ok) throw new Error("The packaged AI model is unavailable");
+    return response.arrayBuffer();
   }
 
   function getAiSession() {
@@ -82,7 +81,7 @@
     const canvas = document.createElement("canvas");
     canvas.width = CUT_SIZE;
     canvas.height = CUT_SIZE;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
     const base = Math.min(CUT_SIZE / w, CUT_SIZE / h);
@@ -98,7 +97,7 @@
     const src = document.createElement("canvas");
     src.width = size;
     src.height = size;
-    const sctx = src.getContext("2d");
+    const sctx = src.getContext("2d", { willReadFrequently: true });
     sctx.imageSmoothingEnabled = true;
     sctx.imageSmoothingQuality = "high";
     sctx.drawImage(canvas, 0, 0, size, size);
@@ -141,7 +140,7 @@
     const scaled = document.createElement("canvas");
     scaled.width = canvas.width;
     scaled.height = canvas.height;
-    const bctx = scaled.getContext("2d");
+    const bctx = scaled.getContext("2d", { willReadFrequently: true });
     bctx.imageSmoothingEnabled = true;
     bctx.imageSmoothingQuality = "high";
     bctx.drawImage(small, 0, 0, canvas.width, canvas.height);
@@ -162,7 +161,7 @@
     const small = document.createElement("canvas");
     small.width = size;
     small.height = size;
-    const sctx = small.getContext("2d");
+    const sctx = small.getContext("2d", { willReadFrequently: true });
     sctx.imageSmoothingEnabled = true;
     sctx.imageSmoothingQuality = "high";
     sctx.drawImage(canvas, 0, 0, canvas.width, canvas.height, 0, 0, size, size);
@@ -184,7 +183,7 @@
     const subj = document.createElement("canvas");
     subj.width = size;
     subj.height = size;
-    const sctx2 = subj.getContext("2d");
+    const sctx2 = subj.getContext("2d", { willReadFrequently: true });
     if (maxX >= 0) {
       const bw = maxX - minX + 1;
       const bh = maxY - minY + 1;

@@ -88,17 +88,24 @@
 }
 
 .x-eagle-x {
-  width: 34px;
-  min-width: 34px;
-  height: 34px;
-  padding: 7px;
+  box-sizing: border-box;
+  width: var(--x-eagle-x-action-size, 34px);
+  min-width: var(--x-eagle-x-action-size, 34px);
+  height: var(--x-eagle-x-action-size, 34px);
+  padding: 0;
   margin: 0;
   color: rgb(83, 100, 113);
 }
 
 .x-eagle-x .x-eagle-icon-outline,
-.x-eagle-x .x-eagle-icon-outline svg { width: 20px; height: 20px; }
-.x-eagle-x .x-eagle-icon-real { width: 25px; height: 25px; }
+.x-eagle-x .x-eagle-icon-outline svg {
+  width: var(--x-eagle-x-icon-size, 20px);
+  height: var(--x-eagle-x-icon-size, 20px);
+}
+.x-eagle-x .x-eagle-icon-real {
+  width: calc(var(--x-eagle-x-icon-size, 20px) + 5px);
+  height: calc(var(--x-eagle-x-icon-size, 20px) + 5px);
+}
 .x-eagle-x:hover { color: rgb(29, 155, 240); background: rgba(29, 155, 240, .1); }
 .x-eagle-x[data-state="done"] { background: transparent; }
 
@@ -107,8 +114,15 @@
    clipping at the article/sidebar edge. */
 .x-eagle-x-actions > .x-eagle-x {
   position: static !important;
-  flex: 0 0 34px !important;
+  flex: 0 0 var(--x-eagle-x-action-size, 34px) !important;
   transform: none !important;
+}
+
+/* On a status detail page, Share can own a second "view quotes" line. Keep
+   the cat as an independent top-row action immediately before that compound
+   slot instead of letting it look attached to the text below. */
+.x-eagle-x-detail-actions > .x-eagle-x {
+  align-self: flex-start !important;
 }
 
 .x-eagle-instagram {

@@ -22,28 +22,38 @@
   }
 
   function bestVideoVariant(media) {
-    const variants = media && media.video_info && Array.isArray(media.video_info.variants)
-      ? media.video_info.variants
-      : [];
+    const videoInfo = media && (media.video_info || media.videoInfo);
+    const variants = videoInfo && Array.isArray(videoInfo.variants)
+      ? videoInfo.variants
+      : media && Array.isArray(media.variants) ? media.variants : [];
     return variants
-      .filter((variant) => variant && variant.content_type === "video/mp4" && variant.url)
+      .filter((variant) => {
+        const contentType = variant && (variant.content_type || variant.contentType || variant.mime_type);
+        return contentType === "video/mp4" && variant.url;
+      })
       .sort((a, b) => Number(b.bitrate || 0) - Number(a.bitrate || 0))[0] || null;
   }
 
   function mediaItems(mediaList) {
     const result = [];
+    const seen = new Set();
     for (const media of Array.isArray(mediaList) ? mediaList : []) {
       if (!media) continue;
-      if (media.type === "photo") {
-        const photo = originalPhotoUrl(media.media_url_https || media.media_url);
-        if (photo) result.push({ kind: "photo", ...photo });
+      const type = media.type || media.media_type;
+      if (type === "photo") {
+        const photo = originalPhotoUrl(media.media_url_https || media.media_url || media.url);
+        if (photo && !seen.has("photo:" + photo.url)) {
+          seen.add("photo:" + photo.url);
+          result.push({ kind: "photo", ...photo });
+        }
         continue;
       }
-      if (media.type === "video" || media.type === "animated_gif") {
+      if (type === "video" || type === "animated_gif") {
         const variant = bestVideoVariant(media);
-        if (variant) {
+        if (variant && !seen.has("video:" + variant.url)) {
+          seen.add("video:" + variant.url);
           result.push({
-            kind: media.type === "animated_gif" ? "gif" : "video",
+            kind: type === "animated_gif" ? "gif" : "video",
             url: variant.url,
             extension: "mp4"
           });
@@ -53,21 +63,78 @@
     return result;
   }
 
+  function tweetMedia(value, legacy) {
+    const lists = [
+      legacy && legacy.extended_entities && legacy.extended_entities.media,
+      legacy && legacy.entities && legacy.entities.media,
+      value && value.extended_entities && value.extended_entities.media,
+      value && value.entities && value.entities.media,
+      value && value.mediaDetails,
+      value && value.media_details
+    ];
+    const combined = [];
+    for (const list of lists) {
+      if (Array.isArray(list)) combined.push(...list);
+    }
+    return mediaItems(combined);
+  }
+
+  function relatedTweetIds(value, legacy) {
+    const ids = [
+      legacy && legacy.quoted_status_id_str,
+      legacy && legacy.quoted_status_id,
+      legacy && legacy.retweeted_status_id_str,
+      legacy && legacy.retweeted_status_id,
+      value && value.quoted_status_id_str,
+      value && value.retweeted_status_id_str
+    ];
+    const nestedResults = [
+      value && value.quoted_status_result,
+      value && value.retweeted_status_result,
+      legacy && legacy.quoted_status_result,
+      legacy && legacy.retweeted_status_result
+    ];
+    for (const nested of nestedResults) {
+      const result = nested && (nested.result || nested.tweet || nested);
+      const tweet = result && (result.tweet || result);
+      if (tweet) ids.push(tweet.rest_id || tweet.id_str);
+    }
+    return Array.from(new Set(ids.map((id) => String(id || "")).filter((id) => /^\d{10,20}$/.test(id))));
+  }
+
   function tweetRecord(value) {
     if (!value || typeof value !== "object") return null;
     const id = String(value.rest_id || value.id_str || "");
     const legacy = value.legacy;
     if (!/^\d{10,20}$/.test(id) || !legacy || typeof legacy !== "object") return null;
-    const entities = legacy.extended_entities || legacy.entities;
-    const media = mediaItems(entities && entities.media);
-    if (!media.length) return null;
+    const media = tweetMedia(value, legacy);
+    const relatedIds = relatedTweetIds(value, legacy);
+    if (!media.length && !relatedIds.length) return null;
     const user = value.core && value.core.user_results && value.core.user_results.result;
     return {
       tweetId: id,
       media,
+      relatedTweetIds: relatedIds,
       text: String(legacy.full_text || ""),
       account: String(user && user.legacy && user.legacy.screen_name || "")
     };
+  }
+
+  function preferredTweetRecord(primaryTweetId, candidateTweetIds, recordsById) {
+    const ids = [primaryTweetId, ...(Array.isArray(candidateTweetIds) ? candidateTweetIds : [])];
+    const seen = new Set();
+    for (let index = 0; index < ids.length; index += 1) {
+      const rawId = ids[index];
+      const id = String(rawId || "");
+      if (!/^\d{10,20}$/.test(id) || seen.has(id)) continue;
+      seen.add(id);
+      const record = recordsById && typeof recordsById.get === "function"
+        ? recordsById.get(id)
+        : recordsById && recordsById[id];
+      if (record && Array.isArray(record.media) && record.media.length) return record;
+      if (record && Array.isArray(record.relatedTweetIds)) ids.push(...record.relatedTweetIds);
+    }
+    return null;
   }
 
   function collectTweetRecords(root) {
@@ -103,6 +170,7 @@
     mediaItems,
     originalPhotoUrl,
     parseResponseBody,
+    preferredTweetRecord,
     tweetRecord
   };
 });
