@@ -37,15 +37,15 @@ Art & Design
 
 ### Homepage
 
-https://github.com/cicicjy/X-Eagle
+https://github.com/cicicjy/CAT-LOGUE
 
 ### Support URL
 
-https://github.com/cicicjy/X-Eagle/issues
+https://github.com/cicicjy/CAT-LOGUE/issues
 
 ### Privacy policy URL
 
-https://github.com/cicicjy/X-Eagle/blob/main/PRIVACY.md
+https://github.com/cicicjy/CAT-LOGUE/blob/main/PRIVACY.md
 
 **Before submitting:** publish the included `PRIVACY.md` to the public repository so the URL above shows the August 30, 2026 revision.
 

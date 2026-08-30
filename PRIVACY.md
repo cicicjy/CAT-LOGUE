@@ -108,4 +108,4 @@ If CAT·LOGUE's data practices materially change, this policy and the Chrome Web
 
 For support or privacy questions, use the CAT·LOGUE GitHub Issues page:
 
-https://github.com/cicicjy/X-Eagle/issues
+https://github.com/cicicjy/CAT-LOGUE/issues

@@ -5,6 +5,7 @@
 - Removed the supported-site brand list from public Store copy and first-screen UI text to address the Chrome Web Store Yellow Argon keyword-stuffing rejection.
 - Updated the Store submission guide, privacy disclosures and reviewer instructions to match the packaged runtime and actual permission behavior.
 - Prepared a new versioned package and concise Store copy for resubmission after the rejected 3.9.6 draft.
+- Renamed the public GitHub repository to `CAT-LOGUE` and updated the Store, support and privacy-policy links.
 
 ## 3.9.6 — 2026-08-30
 
