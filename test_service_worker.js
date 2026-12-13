@@ -40,7 +40,7 @@ let mockItems = [];
 let eagleOffline = false;
 
 // Fake IndexedDB for the saved-directory handle (same schema as the options
-// page: "x-eagle-save-dir" / store "dirs" / key "main").
+// page: "catlogue-save-dir" / store "dirs" / key "main").
 const dirStore = new Map();
 const fakeIndexedDB = {
   open() {
@@ -196,7 +196,7 @@ vm.runInNewContext(source, {
   importScripts() {},
   indexedDB: fakeIndexedDB,
   setTimeout,
-  TwitterEagleCore: core
+  CatlogueCore: core
 });
 
 assert.equal(typeof messageListener, "function");
@@ -235,12 +235,12 @@ function sendFolderList(recent) {
   assert.equal(response.ok, true);
   assert.equal(response.count, 1);
   assert.equal(response.queued, 0);
-  assert.ok(response.token && /^xeagle:locate:/.test(response.token), "plain saves return a locate token too");
+  assert.ok(response.token && /^catlogue:locate:/.test(response.token), "plain saves return a locate token too");
   assert.equal(eagleEndpoint, "http://localhost:41595/api/item/addFromURL");
   assert.equal(eaglePayload.url, "https://video.twimg.com/high.mp4");
   assert.equal(eaglePayload.website, "https://x.com/i/status/1999999999999999999");
   assert.deepEqual(eaglePayload.tags, ["X", "Unsorted"]);
-  assert.equal(eaglePayload.annotation, "Imported directly by CAT·LOGUE from X", "plain saves keep the default annotation");
+  assert.equal(eaglePayload.annotation, "Imported directly by Catlogue from X", "plain saves keep the default annotation");
   assert.equal(eaglePayload.folderId, undefined, "plain saves carry no folderId (Unsorted)");
 
   const instagram = await archive({
@@ -297,9 +297,9 @@ function sendFolderList(recent) {
     note: "01:23"
   }, "https://www.instagram.com/");
   assert.equal(inspirationAuto.ok, true);
-  assert.ok(inspirationAuto.token && /^xeagle:locate:/.test(inspirationAuto.token), "locate token returned");
+  assert.ok(inspirationAuto.token && /^catlogue:locate:/.test(inspirationAuto.token), "locate token returned");
   const autoPayload = eaglePayloads.at(-1);
-  assert.match(autoPayload.annotation, /^xeagle:locate:/, "annotation holds the locate token");
+  assert.match(autoPayload.annotation, /^catlogue:locate:/, "annotation holds the locate token");
   assert.equal(autoPayload.name, "01：23 · Video", "title is time + media label");
   assert.ok(autoPayload.tags.includes("剪辑灵感"), "inspiration tag expected");
   assert.equal(autoPayload.website, "https://www.instagram.com/reel/DExample_12/");
@@ -319,7 +319,7 @@ function sendFolderList(recent) {
   assert.ok(xInspiration.token, "X inspiration returns a token");
   const xPayload = eaglePayloads.at(-1);
   assert.equal(xPayload.name, "00：45 · Video");
-  assert.match(xPayload.annotation, /^xeagle:locate:/);
+  assert.match(xPayload.annotation, /^catlogue:locate:/);
   assert.ok(xPayload.tags.includes("剪辑灵感"));
   assert.equal(xPayload.folderId, undefined, "X inspiration save lands in Unsorted too");
 
@@ -401,7 +401,7 @@ function sendFolderList(recent) {
   assert.equal(finalizeImg.kept, 1);
   assert.equal(
     updateRequests.at(-1).annotation,
-    "Imported directly by CAT·LOGUE from X",
+    "Imported directly by Catlogue from X",
     "plain-save finalize restores the default annotation"
   );
 
@@ -410,8 +410,8 @@ function sendFolderList(recent) {
   // left alone).
   mockItems = [
     { id: "OLD_1", annotation: "", url: "https://old.example.com/1", isDeleted: false },
-    { id: "ITEM_6", annotation: "Imported directly by CAT·LOGUE from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
-    { id: "ITEM_7", annotation: "Imported directly by CAT·LOGUE from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
+    { id: "ITEM_6", annotation: "Imported directly by Catlogue from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
+    { id: "ITEM_7", annotation: "Imported directly by Catlogue from Instagram", url: "https://www.instagram.com/p/Db_6JgoM2Zx/", isDeleted: false },
     { id: "OLD_2", annotation: "", url: "https://old.example.com/2", isDeleted: false }
   ];
   const discardWebsite = await sendMessage("inspiration-discard-website", {
@@ -456,7 +456,7 @@ function sendFolderList(recent) {
   };
 
   // "always" + default Chrome download folder: one chrome.downloads call with
-  // a relative CAT·LOGUE/ filename, no Eagle import, no queue, no locate token.
+  // a relative Catlogue/ filename, no Eagle import, no queue, no locate token.
   syncData.set("downloadMode", "always");
   syncData.set("saveLocation", "default");
   const addFromUrlCount = eaglePayloads.length;
@@ -469,9 +469,9 @@ function sendFolderList(recent) {
   assert.equal(downloadCalls.length, 1, "chrome.downloads used");
   assert.deepEqual(downloadCalls.at(-1), {
     url: "https://video.twimg.com/high.mp4",
-    filename: "CAT·LOGUE/x-1999999999999999999.mp4",
+    filename: "Catlogue/x-1999999999999999999.mp4",
     saveAs: false
-  }, "default location: relative CAT·LOGUE/ filename, no save-as");
+  }, "default location: relative Catlogue/ filename, no save-as");
   assert.equal(eaglePayloads.length, addFromUrlCount, "no Eagle import in download mode");
 
   // "ask": save-as dialog every time.
@@ -487,7 +487,7 @@ function sendFolderList(recent) {
     postId: "2999999999999999999",
     media: [{ kind: "photo", url: "https://pbs.twimg.com/media/photo-id?format=webp&name=large" }]
   }, "https://x.com/home");
-  assert.equal(downloadCalls.at(-1).filename, "CAT·LOGUE/x-2999999999999999999.webp", "format query drives the extension");
+  assert.equal(downloadCalls.at(-1).filename, "Catlogue/x-2999999999999999999.webp", "format query drives the extension");
 
   // "folder" with a stored handle: fetch the media and write it directly into
   // the chosen directory (basename only), no chrome.downloads at all.
@@ -510,7 +510,7 @@ function sendFolderList(recent) {
   assert.deepEqual(folderWrites.map((w) => w.name), [
     "instagram-DExample_12-1.jpg",
     "instagram-DExample_12-2.jpg"
-  ], "basename without CAT·LOGUE/ prefix (handles cannot create / paths)");
+  ], "basename without Catlogue/ prefix (handles cannot create / paths)");
   assert.ok(folderWrites.every((w) => w.size === "fake-media".length), "blob written");
 
   // "folder" but no stored handle (e.g. browser restart lost permission):
@@ -521,7 +521,7 @@ function sendFolderList(recent) {
   assert.equal(folderFallback.downloaded, true);
   assert.equal(folderFallback.count, 1);
   assert.equal(downloadCalls.length, beforeFallback + 1, "falls back to chrome.downloads");
-  assert.equal(downloadCalls.at(-1).filename, "CAT·LOGUE/x-1999999999999999999.mp4");
+  assert.equal(downloadCalls.at(-1).filename, "Catlogue/x-1999999999999999999.mp4");
 
   // "auto" + Eagle unreachable -> download branch.
   eagleOffline = true;

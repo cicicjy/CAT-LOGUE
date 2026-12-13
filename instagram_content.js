@@ -1,7 +1,7 @@
-/* global XEagleInstagram, XEagleUI */
+/* global CatlogueInstagram, CatlogueUI */
 (() => {
   "use strict";
-  const EVENT_NAME = "x-eagle:instagram-response";
+  const EVENT_NAME = "catlogue:instagram-response";
   const cache = new Map();
   const parsedScripts = new WeakSet();
   let scanTimer = null;
@@ -15,7 +15,7 @@
   }
 
   function parseBody(body) {
-    const parse = () => remember(XEagleInstagram.parseResponseBody(body));
+    const parse = () => remember(CatlogueInstagram.parseResponseBody(body));
     if ("requestIdleCallback" in window) requestIdleCallback(parse, { timeout: 1200 });
     else setTimeout(parse, 0);
   }
@@ -40,11 +40,11 @@
 
   function postFromArticle(article) {
     for (const anchor of article.querySelectorAll("a[href]")) {
-      const post = XEagleInstagram.postFromUrl(anchor.href || anchor.getAttribute("href"));
+      const post = CatlogueInstagram.postFromUrl(anchor.href || anchor.getAttribute("href"));
       if (post) return post;
     }
     return document.querySelectorAll("article").length === 1
-      ? XEagleInstagram.postFromUrl(location.href)
+      ? CatlogueInstagram.postFromUrl(location.href)
       : null;
   }
 
@@ -59,14 +59,14 @@
   function fallbackMedia(article) {
     const found = new Map();
     for (const video of article.querySelectorAll("video")) {
-      const url = XEagleInstagram.safeUrl(video.currentSrc || video.src);
+      const url = CatlogueInstagram.safeUrl(video.currentSrc || video.src);
       if (url) found.set(url, { kind: "video", url, extension: "mp4" });
     }
     for (const image of article.querySelectorAll("img")) {
       const alt = String(image.alt || "").toLowerCase();
       if (/profile picture|头像/.test(alt)) continue;
       if (image.naturalWidth && image.naturalWidth < 240) continue;
-      const url = XEagleInstagram.safeUrl(largestSrcset(image.getAttribute("srcset")) || image.currentSrc || image.src);
+      const url = CatlogueInstagram.safeUrl(largestSrcset(image.getAttribute("srcset")) || image.currentSrc || image.src);
       if (!url || !/\.(?:cdninstagram\.com|fbcdn\.net)$/.test(new URL(url).hostname)) continue;
       found.set(url, { kind: "photo", url, extension: "jpg" });
     }
@@ -77,8 +77,8 @@
     const record = cache.get(post.code);
     const media = record && record.media.length ? record.media : fallbackMedia(article);
     if (!media.length) {
-      XEagleUI.toast("Media is not ready. Open the post and try again", false);
-      XEagleUI.setButtonState(button, "error");
+      CatlogueUI.toast("Media is not ready. Open the post and try again", false);
+      CatlogueUI.setButtonState(button, "error");
       return;
     }
     const payload = {
@@ -88,7 +88,7 @@
       website: post.website,
       media
     };
-    XEagleUI.startInspiration(payload, button, article, event);
+    CatlogueUI.startInspiration(payload, button, article, event);
   }
 
   function labelOf(element) {
@@ -111,10 +111,10 @@
     const slot = nativeAction.getBoundingClientRect();
     const icon = nativeAction.querySelector && nativeAction.querySelector("svg");
     const iconRect = icon && icon.getBoundingClientRect ? icon.getBoundingClientRect() : null;
-    if (slot.width >= 28 && slot.width <= 64) button.style.setProperty("--x-eagle-native-action-width", Math.round(slot.width) + "px");
-    if (slot.height >= 28 && slot.height <= 64) button.style.setProperty("--x-eagle-native-action-height", Math.round(slot.height) + "px");
+    if (slot.width >= 28 && slot.width <= 64) button.style.setProperty("--catlogue-native-action-width", Math.round(slot.width) + "px");
+    if (slot.height >= 28 && slot.height <= 64) button.style.setProperty("--catlogue-native-action-height", Math.round(slot.height) + "px");
     if (iconRect && iconRect.width >= 18 && iconRect.width <= 36) {
-      button.style.setProperty("--x-eagle-native-icon-size", Math.round(iconRect.width) + "px");
+      button.style.setProperty("--catlogue-native-icon-size", Math.round(iconRect.width) + "px");
     }
   }
 
@@ -150,10 +150,10 @@
   function insertButton(area, button) {
     if (area.before) {
       let group = Array.from(area.container.children)
-        .find((child) => child.classList && child.classList.contains("x-eagle-instagram-actions-right"));
+        .find((child) => child.classList && child.classList.contains("catlogue-instagram-actions-right"));
       if (!group) {
         group = document.createElement("div");
-        group.className = "x-eagle-instagram-actions-right";
+        group.className = "catlogue-instagram-actions-right";
         area.container.insertBefore(group, area.before);
       }
       const bookmarkMarker = findLabeled(group, /save|remove|收藏/i);
@@ -184,7 +184,7 @@
     for (const article of document.querySelectorAll("article")) {
       const post = postFromArticle(article);
       if (!post) continue;
-      const existing = article.querySelector(".x-eagle-instagram");
+      const existing = article.querySelector(".catlogue-instagram");
       if (existing && existing.dataset.postCode === post.code) {
         const area = findActionArea(article);
         if (area) insertButton(area, existing);
@@ -193,7 +193,7 @@
       if (existing) existing.remove();
       const area = findActionArea(article);
       if (!area) continue;
-      const button = XEagleUI.createIconButton((target, event) => archive(article, post, target, event), "x-eagle-instagram");
+      const button = CatlogueUI.createIconButton((target, event) => archive(article, post, target, event), "catlogue-instagram");
       button.dataset.postCode = post.code;
       insertButton(area, button);
     }

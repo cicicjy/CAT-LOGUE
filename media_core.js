@@ -1,6 +1,6 @@
 (function (root, factory) {
   const api = factory();
-  root.XEagleMedia = api;
+  root.CatlogueMedia = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
@@ -69,6 +69,7 @@
       legacy && legacy.entities && legacy.entities.media,
       value && value.extended_entities && value.extended_entities.media,
       value && value.entities && value.entities.media,
+      value && value.media_entities2,
       value && value.mediaDetails,
       value && value.media_details
     ];
@@ -92,7 +93,9 @@
       value && value.quoted_status_result,
       value && value.retweeted_status_result,
       legacy && legacy.quoted_status_result,
-      legacy && legacy.retweeted_status_result
+      legacy && legacy.retweeted_status_result,
+      value && value.quoted_tweet_results,
+      value && value.retweeted_tweet_results
     ];
     for (const nested of nestedResults) {
       const result = nested && (nested.result || nested.tweet || nested);

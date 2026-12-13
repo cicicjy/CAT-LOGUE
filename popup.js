@@ -1,7 +1,7 @@
 async function savedFolderName() {
   return new Promise((resolve) => {
     try {
-      const req = indexedDB.open("x-eagle-save-dir", 1);
+      const req = indexedDB.open("catlogue-save-dir", 1);
       req.onupgradeneeded = () => {
         if (!req.result.objectStoreNames.contains("dirs")) req.result.createObjectStore("dirs");
       };

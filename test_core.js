@@ -40,9 +40,9 @@ const optionsPage = fs.readFileSync(require.resolve("./options.html"), "utf8");
 const interfaceStyles = fs.readFileSync(require.resolve("./styles.css"), "utf8");
 const manifest = JSON.parse(fs.readFileSync(require.resolve("./manifest.json"), "utf8"));
 assert.doesNotMatch(serviceWorker, /Media Harvest/);
-assert.equal(manifest.version, "3.9.7");
-assert.equal(manifest.name, "CAT·LOGUE");
-assert.equal(manifest.action.default_title, "CAT·LOGUE");
+assert.equal(manifest.version, "3.9.12");
+assert.equal(manifest.name, "Catlogue");
+assert.equal(manifest.action.default_title, "Catlogue");
 assert.equal(manifest.content_scripts.length, 6);
 assert.equal(manifest.permissions.includes("downloads"), true, "no-Eagle download mode needs the downloads permission");
 assert.match(petCore, /runtimeUrl\("lib\/u2netp\.onnx"\)/, "the background-removal model is packaged locally");
@@ -71,7 +71,7 @@ assert.match(serviceWorker, /eagleReachable\(\)/);
 assert.match(serviceWorker, /showDirectoryPicker|saveDirHandle\(\)/);
 assert.match(contentScript, /startInspiration/);
 assert.match(contentScript, /createIconButton/);
-assert.match(contentScript, /x-eagle-x-actions/);
+assert.match(contentScript, /catlogue-x-actions/);
 assert.match(contentScript, /tweetIdsFromArticle/);
 assert.match(contentScript, /preferredTweetRecord/);
 assert.match(contentScript, /waitForArticleRecord/, "quote videos wait briefly for X's deferred media response");
@@ -82,31 +82,31 @@ assert.match(contentScript, /group\.insertBefore\(button, shareSlot\)/,
   "the detail-page cat sits before X's compound Share/view-quotes slot");
 assert.match(contentScript, /mirrorXAction\(button, shareAction\)/,
   "the detail-page cat mirrors the neighboring native action metrics");
-assert.match(contentStyles, /\.x-eagle-x/);
-assert.match(contentStyles, /\.x-eagle-x-actions/);
-assert.match(contentStyles, /\.x-eagle-x-actions > \.x-eagle-x[\s\S]*position: static !important/);
-assert.match(contentStyles, /flex: 0 0 var\(--x-eagle-x-action-size, 34px\) !important/,
+assert.match(contentStyles, /\.catlogue-x/);
+assert.match(contentStyles, /\.catlogue-x-actions/);
+assert.match(contentStyles, /\.catlogue-x-actions > \.catlogue-x[\s\S]*position: static !important/);
+assert.match(contentStyles, /flex: 0 0 var\(--catlogue-x-action-size, 34px\) !important/,
   "X cat reserves one compact in-row slot instead of overlapping or clipping past Share");
-assert.match(contentStyles, /\.x-eagle-x-detail-actions > \.x-eagle-x[\s\S]*align-self: flex-start !important/,
+assert.match(contentStyles, /\.catlogue-x-detail-actions > \.catlogue-x[\s\S]*align-self: flex-start !important/,
   "the detail-page cat stays on the native icon row above View quotes");
 assert.doesNotMatch(contentStyles, /inset-inline-end: -\d+px !important/,
   "X cat never depends on overflow outside the native action row");
-assert.doesNotMatch(contentStyles, /\.x-eagle-x-actions > \*[\s\S]*flex: 1 1 0 !important/);
+assert.doesNotMatch(contentStyles, /\.catlogue-x-actions > \*[\s\S]*flex: 1 1 0 !important/);
 assert.match(uiCore, /function celebrate\(\)/);
 assert.match(uiCore, /function createIconButton\(/);
 assert.match(uiCore, /function runtimeUrl\(/);
 assert.match(uiCore, /function startInspiration\(/);
 assert.match(uiCore, /function sendToEagle\(/);
 assert.match(uiCore, /function formatTime\(/);
-assert.match(uiCore, /Refresh this page to reconnect CAT·LOGUE/);
+assert.match(uiCore, /Refresh this page to reconnect Catlogue/);
 assert.match(uiCore, /assets\/cat-success\.png/);
 assert.match(uiCore, /M4\.3 9\.5/);
-assert.match(contentStyles, /#x-eagle-success-cat/);
+assert.match(contentStyles, /#catlogue-success-cat/);
 assert.match(contentStyles, /width: 132px/);
 assert.match(contentStyles, /height: 132px/);
 assert.match(contentStyles, /1500ms/);
-assert.match(instagramContent, /x-eagle-instagram-actions-right/);
-assert.match(contentStyles, /\.x-eagle-instagram-actions-right/);
+assert.match(instagramContent, /catlogue-instagram-actions-right/);
+assert.match(contentStyles, /\.catlogue-instagram-actions-right/);
 assert.match(instagramContent, /group\.appendChild\(area\.before\)[\s\S]*group\.appendChild\(button\)/, "Instagram bookmark is appended before the cat");
 assert.match(instagramContent, /const catIsRightmost = button\.parentElement === group && button\.nextElementSibling === null/,
   "Instagram does not reappend an already-rightmost cat");
@@ -117,12 +117,12 @@ assert.match(instagramContent, /if \(!alreadyAfterShare\) area\.after\.insertAdj
 assert.match(instagramContent, /if \(!alreadyLast\) area\.container\.appendChild\(button\)/,
   "Instagram append fallback is idempotent");
 assert.match(instagramContent, /mirrorNativeAction\(button, nativeBookmark\)/, "Instagram cat mirrors the native bookmark slot");
-assert.match(xhsContent, /x-eagle-xhs-inline-row/);
+assert.match(xhsContent, /catlogue-xhs-detail-button/);
 assert.match(xhsContent, /nativeActionCluster\(bottomRow\)/, "XHS detail cat joins the native action cluster");
 assert.match(xhsContent, /mirrorNativeAction\(button, area\.after \|\| area\.before\)/, "XHS cats mirror their neighboring native action");
-assert.match(contentStyles, /flex-flow: row nowrap !important/);
+assert.match(contentStyles, /\.catlogue-xhs-detail\s*\{/);
 assert.match(contentStyles, /stroke-width: 1\.2/);
-assert.match(contentStyles, /--x-eagle-native-action-width/, "platform action buttons inherit native slot metrics");
+assert.match(contentStyles, /--catlogue-native-action-width/, "platform action buttons inherit native slot metrics");
 for (const rainSource of [uiCore, rainPlayer, optionsJs]) {
   assert.match(rainSource, /resolveCollisions/);
   assert.match(rainSource, /targetX/);
@@ -145,8 +145,8 @@ for (const rainSource of [uiCore, rainPlayer, optionsJs]) {
   assert.doesNotMatch(rainSource, /horizontalStep|verticalStep|const stagger/, "reference composition is irregular rather than a disguised grid");
   assert.doesNotMatch(rainSource, /tileSize \* \(0\.70 \+ Math\.random\(\) \* 0\.24\)/);
 }
-assert.doesNotMatch(rainPlayer, /__xeagleRainInjected/, "fallback rain is not permanently locked after its first run");
-assert.match(rainPlayer, /__xeagleRainRunId/, "every fallback trigger gets a new playback run");
+assert.doesNotMatch(rainPlayer, /__catlogueRainInjected/, "fallback rain is not permanently locked after its first run");
+assert.match(rainPlayer, /__catlogueRainRunId/, "every fallback trigger gets a new playback run");
 assert.match(rainPlayer, /petCutoutSmall \|\| chrome\.runtime\.getURL\("assets\/cat-success\.png"\)/, "fallback rain uses the default cat after restore");
 assert.match(uiCore, /petImagesPromise = null;\s*getPetImages\(\)/, "page rain reloads the latest pet for every trigger");
 assert.match(uiCore, /pet\.petCutoutSmall \|\| runtimeUrl\("assets\/cat-success\.png"\)/, "page rain uses the default cat after restore");
@@ -162,10 +162,10 @@ assert.equal(manifest.icons[128], "assets/icon128.png");
 assert.doesNotMatch(serviceWorker, /setBadgeText\(\{ text: "[✓!]"/);
 assert.match(serviceWorker, /setBadgeText\(\{ text: "" \}\)/);
 assert.match(popup, /assets\/cat-success\.png/);
-assert.match(popup, /popup-brand">CAT·LOGUE</, "the popup uses the new public product name");
+assert.match(popup, /popup-brand">Catlogue</, "the popup uses the new public product name");
 assert.doesNotMatch(popup + optionsPage, /X[—-]EAGLE|X-Eagle/, "extension pages contain no legacy public product name");
 assert.match(popup, /<span>Catalogue<\/span><em>your finds\.<\/em>/);
-assert.doesNotMatch(popup, /Save<\/span><em>to Eagle/, "the hero leads with CAT·LOGUE's own archive voice");
+assert.doesNotMatch(popup, /Save<\/span><em>to Eagle/, "the hero leads with Catlogue's own archive voice");
 assert.match(popup, /popup-pet-mark/);
 assert.doesNotMatch(popup, /popup-business-card|popup-paperclip/, "the clipped business card and paperclip are gone");
 assert.match(popup, /Archive accessible post media in one click/);

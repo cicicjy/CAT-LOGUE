@@ -35,9 +35,9 @@ function createElement(tag) {
     querySelector(selector) {
       for (const child of this.children) {
         if (child.tagName === "SVG" && selector === "svg") return child;
-        if (child.tagName === "IMG" && selector === "img.x-eagle-icon-silhouette") return child;
-        if (child.tagName === "IMG" && selector === "img.x-eagle-icon-real") return child;
-        if (child.tagName === "SPAN" && selector === ".x-eagle-icon-outline") return child;
+        if (child.tagName === "IMG" && selector === "img.catlogue-icon-silhouette") return child;
+        if (child.tagName === "IMG" && selector === "img.catlogue-icon-real") return child;
+        if (child.tagName === "SPAN" && selector === ".catlogue-icon-outline") return child;
       }
       return null;
     }
@@ -108,8 +108,8 @@ function fireChange() {
 
 (async () => {
   // Baseline: no pet -> cat outline stays, no silhouette.
-  assert.doesNotThrow(() => sandbox.XEagleUI.celebrate());
-  const button = sandbox.XEagleUI.createIconButton(() => {}, "x-eagle-x");
+  assert.doesNotThrow(() => sandbox.CatlogueUI.celebrate());
+  const button = sandbox.CatlogueUI.createIconButton(() => {}, "catlogue-x");
   assert.equal(button.disabled, true);
   assert.equal(button.children.length, 2, "outline + real image");
   await tick();
@@ -124,10 +124,10 @@ function fireChange() {
   storageData.set("petIconStyle", "cutout");
   fireChange();
   await tick();
-  const cutButton = sandbox.XEagleUI.createIconButton(() => {}, "x-eagle-x");
+  const cutButton = sandbox.CatlogueUI.createIconButton(() => {}, "catlogue-x");
   await tick();
   const cutOutline = cutButton.children[0];
-  const cutSil = cutOutline.querySelector("img.x-eagle-icon-silhouette");
+  const cutSil = cutOutline.querySelector("img.catlogue-icon-silhouette");
   assert.equal(cutSil.src, "data:image/png;base64,SILX");
   assert.equal(cutSil.hidden, false);
   assert.equal(cutOutline.querySelector("svg").style.display, "none", "svg hidden for cutout style");
@@ -136,30 +136,30 @@ function fireChange() {
   storageData.set("petIconStyle", "default");
   fireChange();
   await tick();
-  const defButton = sandbox.XEagleUI.createIconButton(() => {}, "x-eagle-x");
+  const defButton = sandbox.CatlogueUI.createIconButton(() => {}, "catlogue-x");
   await tick();
   const defSvg = defButton.children[0].querySelector("svg");
   assert.notEqual(defSvg.style.display, "none", "default cat svg visible");
-  assert.equal(defButton.children[0].querySelector("img.x-eagle-icon-silhouette").hidden, true, "silhouette hidden for default style");
+  assert.equal(defButton.children[0].querySelector("img.catlogue-icon-silhouette").hidden, true, "silhouette hidden for default style");
 
   // legacy "cat"/"dog" values also fall back to the default cat.
   for (const legacy of ["cat", "dog"]) {
     storageData.set("petIconStyle", legacy);
     fireChange();
     await tick();
-    const legacyButton = sandbox.XEagleUI.createIconButton(() => {}, "x-eagle-x");
+    const legacyButton = sandbox.CatlogueUI.createIconButton(() => {}, "catlogue-x");
     await tick();
     assert.equal(legacyButton.children[0].querySelector("svg").style.display, "", legacy + " -> default cat");
-    assert.equal(legacyButton.children[0].querySelector("img.x-eagle-icon-silhouette").hidden, true, legacy + " hides silhouette");
+    assert.equal(legacyButton.children[0].querySelector("img.catlogue-icon-silhouette").hidden, true, legacy + " hides silhouette");
   }
 
   // Unset style -> defaults to the pet cutout outline.
   storageData.delete("petIconStyle");
   fireChange();
   await tick();
-  const unsetButton = sandbox.XEagleUI.createIconButton(() => {}, "x-eagle-x");
+  const unsetButton = sandbox.CatlogueUI.createIconButton(() => {}, "catlogue-x");
   await tick();
-  assert.equal(unsetButton.children[0].querySelector("img.x-eagle-icon-silhouette").hidden, false, "unset style -> cutout outline");
+  assert.equal(unsetButton.children[0].querySelector("img.catlogue-icon-silhouette").hidden, false, "unset style -> cutout outline");
 
   // Real image still uses the cutout small.
   assert.equal(cutButton.children[1].src, "data:image/png;base64,AAAA");
@@ -167,17 +167,17 @@ function fireChange() {
   // celebrate() uses the large cutout.
   const appendedCats = [];
   sandbox.document.documentElement.appendChild = (el) => { appendedCats.push(el); };
-  sandbox.XEagleUI.celebrate();
+  sandbox.CatlogueUI.celebrate();
   await tick();
   assert.equal(appendedCats[0].src, "data:image/png;base64,BBBB");
 
   // storage.onChanged refreshes already-injected buttons.
-  const existingReal = { className: "x-eagle-icon-real", src: "old", classList: { toggle() {} } };
-  const existingSil = { className: "x-eagle-icon-silhouette", src: "", hidden: true, classList: {} };
-  const existingOutline = { className: "x-eagle-icon-outline", children: [existingSil], querySelector: (sel) => (sel === "svg" ? null : sel === "img.x-eagle-icon-silhouette" ? existingSil : null) };
+  const existingReal = { className: "catlogue-icon-real", src: "old", classList: { toggle() {} } };
+  const existingSil = { className: "catlogue-icon-silhouette", src: "", hidden: true, classList: {} };
+  const existingOutline = { className: "catlogue-icon-outline", children: [existingSil], querySelector: (sel) => (sel === "svg" ? null : sel === "img.catlogue-icon-silhouette" ? existingSil : null) };
   sandbox.document.querySelectorAll = () => [{
-    className: "x-eagle-save x-eagle-icon-only x-eagle-x",
-    querySelector: (sel) => (sel === ".x-eagle-icon-outline" ? existingOutline : sel === "img.x-eagle-icon-silhouette" ? existingSil : sel === "img.x-eagle-icon-real" ? existingReal : null)
+    className: "catlogue-save catlogue-icon-only catlogue-x",
+    querySelector: (sel) => (sel === ".catlogue-icon-outline" ? existingOutline : sel === "img.catlogue-icon-silhouette" ? existingSil : sel === "img.catlogue-icon-real" ? existingReal : null)
   }];
   storageData.set("petIconStyle", "cutout");
   storageData.set("petCutoutSmall", "data:image/png;base64,CCCC");
@@ -197,37 +197,37 @@ function fireChange() {
   };
   const toastEl = createElement("div");
   const originalGetElementById = sandbox.document.getElementById;
-  sandbox.document.getElementById = (id) => (id === "x-eagle-toast" ? toastEl : null);
+  sandbox.document.getElementById = (id) => (id === "catlogue-toast" ? toastEl : null);
 
   const dlPayload = { platform: "x", postId: "1999999999999999999", media: [{ kind: "video", url: "https://video.twimg.com/high.mp4" }] };
-  const dlButton = sandbox.XEagleUI.createIconButton(() => {}, "x-eagle-x");
+  const dlButton = sandbox.CatlogueUI.createIconButton(() => {}, "catlogue-x");
 
   // downloaded result -> done state + "Downloaded" toast.
   sendResponse = { ok: true, downloaded: true, count: 2, queued: 0, token: "" };
-  await sandbox.XEagleUI.sendToEagle(dlPayload, dlButton);
+  await sandbox.CatlogueUI.sendToEagle(dlPayload, dlButton);
   assert.equal(dlButton.dataset.state, "done", "download success -> done");
   assert.equal(toastEl.textContent, "Downloaded · 2 items", "download toast text");
   assert.equal(toastEl.dataset.ok, "true", "download toast is a success");
 
   // failed downloads are surfaced in the same toast.
   sendResponse = { ok: true, downloaded: true, count: 1, queued: 2, token: "" };
-  await sandbox.XEagleUI.sendToEagle(dlPayload, dlButton);
+  await sandbox.CatlogueUI.sendToEagle(dlPayload, dlButton);
   assert.equal(toastEl.textContent, "Downloaded · 2 failed", "failed count surfaced");
 
   // Normal Eagle success/queue wording is untouched.
-  sendResponse = { ok: true, count: 1, queued: 0, token: "xeagle:locate:abc" };
-  await sandbox.XEagleUI.sendToEagle(dlPayload, dlButton);
+  sendResponse = { ok: true, count: 1, queued: 0, token: "catlogue:locate:abc" };
+  await sandbox.CatlogueUI.sendToEagle(dlPayload, dlButton);
   assert.equal(toastEl.textContent, "Saved to Eagle", "Eagle success toast unchanged");
   sendResponse = { ok: true, count: 0, queued: 1, token: "" };
-  await sandbox.XEagleUI.sendToEagle(dlPayload, dlButton);
+  await sandbox.CatlogueUI.sendToEagle(dlPayload, dlButton);
   assert.equal(dlButton.dataset.state, "error", "queued -> error");
   assert.equal(toastEl.textContent, "Eagle is unavailable. The import has been queued", "queue toast unchanged");
 
   sandbox.document.getElementById = originalGetElementById;
   delete sandbox.chrome.runtime.sendMessage;
 
-  assert.equal(sandbox.XEagleUI.formatTime(0), "00:00");
-  assert.equal(sandbox.XEagleUI.formatTime(83), "01:23");
+  assert.equal(sandbox.CatlogueUI.formatTime(0), "00:00");
+  assert.equal(sandbox.CatlogueUI.formatTime(83), "01:23");
 
   console.log("ui core tests (pet styles default/cutout + legacy fallback): OK");
   process.exit(0);

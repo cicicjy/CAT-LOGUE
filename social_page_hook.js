@@ -1,7 +1,7 @@
 (() => {
   "use strict";
-  if (window.__xEagleSocialHookInstalled) return;
-  window.__xEagleSocialHookInstalled = true;
+  if (window.__catlogueSocialHookInstalled) return;
+  window.__catlogueSocialHookInstalled = true;
 
   const hostname = location.hostname.toLowerCase();
   const isXiaohongshuHost = hostname === "xiaohongshu.com" || hostname.endsWith(".xiaohongshu.com") ||
@@ -12,19 +12,23 @@
   if (!platform) return;
 
   const eventName = platform === "instagram"
-    ? "x-eagle:instagram-response"
-    : "x-eagle:xhs-response";
+    ? "catlogue:instagram-response"
+    : "catlogue:xhs-response";
 
   function matches(urlLike) {
     try {
       const url = new URL(String(urlLike || ""), location.href);
-      if (url.hostname !== location.hostname) return false;
       const path = url.pathname;
       if (platform === "instagram") {
+        if (url.hostname !== location.hostname) return false;
         return /^\/graphql\/query\/?$/i.test(path) ||
           /^\/api\/v1\/(?:media\/[^/]+\/info|feed\/(?:timeline|user|tag|saved)|clips\/user)\/?/i.test(path);
       }
-      return /^\/api\/sns\/web\/v1\/(?:feed|homefeed|search\/notes|note\/|user_posted)/i.test(path);
+      // The web app also requests note data from API subdomains (e.g. edith).
+      const site = hostname === "rednote.com" || hostname.endsWith(".rednote.com")
+        ? "rednote.com" : "xiaohongshu.com";
+      if (url.protocol !== "https:" || !(url.hostname === site || url.hostname.endsWith("." + site))) return false;
+      return /^\/api\/sns\/web\/v[12]\/(?:feed|homefeed|search\/notes|note\/detail|user_posted)(?:\/|$)/i.test(path);
     } catch (_error) {
       return false;
     }
@@ -47,6 +51,27 @@
     document.dispatchEvent(new CustomEvent(eventName, {
       detail: JSON.stringify({ url: String(url || location.href), body })
     }));
+  }
+
+  if (platform === "xiaohongshu") {
+    // On a direct navigation the API response can precede the content script.
+    // Return only media for the requested, currently open note from page state.
+    document.addEventListener("catlogue:xhs-request-state", (event) => {
+      const id = String(event.detail || "");
+      const route = location.pathname.match(/\/(?:explore|discovery\/item)\/([a-f0-9]{24})(?:\/|$)/i);
+      if (!route || route[1] !== id) return;
+      try {
+        const detail = window.__INITIAL_STATE__?.note?.noteDetailMap?.[id];
+        const note = detail && (detail.note || detail);
+        if (!note) return;
+        emit(location.href, JSON.stringify({
+          noteId: id,
+          type: note.type || note.noteType || note.note_type,
+          video: note.video,
+          imageList: note.imageList || note.image_list
+        }));
+      } catch (_error) {}
+    });
   }
 
   const originalOpen = XMLHttpRequest.prototype.open;

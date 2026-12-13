@@ -1,4 +1,4 @@
-.x-eagle-save {
+.catlogue-save {
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -17,13 +17,13 @@
   transition: color .15s ease, background .15s ease;
 }
 
-.x-eagle-save:hover { color: #a37326; background: rgba(163, 115, 38, .1); }
-.x-eagle-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-2deg); }
-.x-eagle-save[data-state="busy"] { opacity: .55; cursor: wait; }
-.x-eagle-save[data-state="done"] { color: rgb(0, 186, 124); background: rgba(0, 186, 124, .1); }
-.x-eagle-save[data-state="error"] { color: rgb(244, 33, 46); background: rgba(244, 33, 46, .08); }
+.catlogue-save:hover { color: #a37326; background: rgba(163, 115, 38, .1); }
+.catlogue-save svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; transform: rotate(-2deg); }
+.catlogue-save[data-state="busy"] { opacity: .55; cursor: wait; }
+.catlogue-save[data-state="done"] { color: rgb(0, 186, 124); background: rgba(0, 186, 124, .1); }
+.catlogue-save[data-state="error"] { color: rgb(244, 33, 46); background: rgba(244, 33, 46, .08); }
 
-.x-eagle-icon-only {
+.catlogue-icon-only {
   flex: 0 0 auto;
   width: 40px;
   min-width: 40px;
@@ -35,11 +35,13 @@
   line-height: 0;
 }
 
-/* Host pages (X, Instagram, Xiaohongshu) often override the browser's default
-   [hidden] styling, so enforce it on our injected elements. */
-[hidden] { display: none !important; }
+/* Host pages can override the browser's default [hidden] styling. Scope this
+   rule to Catlogue-owned UI so native page elements are never hidden by us. */
+.catlogue-save [hidden],
+.catlogue-inspiration [hidden],
+.x-cat-rain [hidden] { display: none !important; }
 
-.x-eagle-icon-outline {
+.catlogue-icon-outline {
   display: inline-flex;
   width: 24px;
   height: 24px;
@@ -47,8 +49,8 @@
   justify-content: center;
 }
 
-.x-eagle-icon-only .x-eagle-icon-outline svg { width: 24px; height: 24px; }
-.x-eagle-icon-real {
+.catlogue-icon-only .catlogue-icon-outline svg { width: 24px; height: 24px; }
+.catlogue-icon-real {
   display: none;
   width: 29px;
   height: 29px;
@@ -59,11 +61,11 @@
 
 /* Custom pet: the transparent cutout is shown directly (no circular mask,
    so ears/whiskers are never clipped). */
-.x-eagle-icon-real.x-eagle-pet { object-fit: contain; }
-#x-eagle-success-cat.x-eagle-pet { object-fit: contain; }
+.catlogue-icon-real.catlogue-pet { object-fit: contain; }
+#catlogue-success-cat.catlogue-pet { object-fit: contain; }
 
 /* Platform-colored pet silhouette replaces the idle cat outline. */
-.x-eagle-icon-silhouette {
+.catlogue-icon-silhouette {
   display: block;
   width: 100%;
   height: 100%;
@@ -71,85 +73,85 @@
   pointer-events: none;
 }
 
-.x-eagle-icon-only[data-state="done"] {
+.catlogue-icon-only[data-state="done"] {
   background: transparent;
   color: inherit;
 }
 
-.x-eagle-icon-only[data-state="done"] .x-eagle-icon-outline { display: none; }
-.x-eagle-icon-only[data-state="done"] .x-eagle-icon-real {
+.catlogue-icon-only[data-state="done"] .catlogue-icon-outline { display: none; }
+.catlogue-icon-only[data-state="done"] .catlogue-icon-real {
   display: block;
-  animation: x-eagle-inline-cat .28s cubic-bezier(.2, .9, .25, 1.25) both;
+  animation: catlogue-inline-cat .28s cubic-bezier(.2, .9, .25, 1.25) both;
 }
 
-@keyframes x-eagle-inline-cat {
+@keyframes catlogue-inline-cat {
   from { opacity: 0; transform: scale(.62) rotate(-4deg); }
   to { opacity: 1; transform: scale(1) rotate(0); }
 }
 
-.x-eagle-x {
+.catlogue-x {
   box-sizing: border-box;
-  width: var(--x-eagle-x-action-size, 34px);
-  min-width: var(--x-eagle-x-action-size, 34px);
-  height: var(--x-eagle-x-action-size, 34px);
+  width: var(--catlogue-x-action-size, 34px);
+  min-width: var(--catlogue-x-action-size, 34px);
+  height: var(--catlogue-x-action-size, 34px);
   padding: 0;
   margin: 0;
   color: rgb(83, 100, 113);
 }
 
-.x-eagle-x .x-eagle-icon-outline,
-.x-eagle-x .x-eagle-icon-outline svg {
-  width: var(--x-eagle-x-icon-size, 20px);
-  height: var(--x-eagle-x-icon-size, 20px);
+.catlogue-x .catlogue-icon-outline,
+.catlogue-x .catlogue-icon-outline svg {
+  width: var(--catlogue-x-icon-size, 20px);
+  height: var(--catlogue-x-icon-size, 20px);
 }
-.x-eagle-x .x-eagle-icon-real {
-  width: calc(var(--x-eagle-x-icon-size, 20px) + 5px);
-  height: calc(var(--x-eagle-x-icon-size, 20px) + 5px);
+.catlogue-x .catlogue-icon-real {
+  width: calc(var(--catlogue-x-icon-size, 20px) + 5px);
+  height: calc(var(--catlogue-x-icon-size, 20px) + 5px);
 }
-.x-eagle-x:hover { color: rgb(29, 155, 240); background: rgba(29, 155, 240, .1); }
-.x-eagle-x[data-state="done"] { background: transparent; }
+.catlogue-x:hover { color: rgb(29, 155, 240); background: rgba(29, 155, 240, .1); }
+.catlogue-x[data-state="done"] { background: transparent; }
 
 /* Keep X's native flex rules. The cat is one compact final slot inside the
    row, so X can reclaim a little elastic whitespace without overlap or
    clipping at the article/sidebar edge. */
-.x-eagle-x-actions > .x-eagle-x {
+.catlogue-x-actions > .catlogue-x {
   position: static !important;
-  flex: 0 0 var(--x-eagle-x-action-size, 34px) !important;
+  flex: 0 0 var(--catlogue-x-action-size, 34px) !important;
   transform: none !important;
 }
 
 /* On a status detail page, Share can own a second "view quotes" line. Keep
    the cat as an independent top-row action immediately before that compound
    slot instead of letting it look attached to the text below. */
-.x-eagle-x-detail-actions > .x-eagle-x {
+.catlogue-x-detail-actions > .catlogue-x {
   align-self: flex-start !important;
 }
 
-.x-eagle-instagram {
-  width: var(--x-eagle-native-action-width, 40px);
-  min-width: var(--x-eagle-native-action-width, 40px);
-  height: var(--x-eagle-native-action-height, 40px);
+.catlogue-instagram {
+  width: var(--catlogue-native-action-width, 40px);
+  min-width: var(--catlogue-native-action-width, 40px);
+  height: var(--catlogue-native-action-height, 40px);
   padding: 0;
-  flex: 0 0 var(--x-eagle-native-action-width, 40px);
+  flex: 0 0 var(--catlogue-native-action-width, 40px);
   margin: 0;
   color: var(--primary-text, rgb(0, 0, 0));
 }
 
-.x-eagle-instagram .x-eagle-icon-outline,
-.x-eagle-instagram .x-eagle-icon-outline svg {
-  width: var(--x-eagle-native-icon-size, 24px);
-  height: var(--x-eagle-native-icon-size, 24px);
+.catlogue-instagram .catlogue-icon-outline,
+.catlogue-instagram .catlogue-icon-outline svg {
+  width: var(--catlogue-native-icon-size, 24px);
+  height: var(--catlogue-native-icon-size, 24px);
 }
 
-.x-eagle-instagram .x-eagle-icon-outline svg { transform: none; }
-.x-eagle-instagram .x-eagle-icon-real {
-  width: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
-  height: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
+.catlogue-instagram .catlogue-icon-outline svg { transform: none; }
+.catlogue-instagram .catlogue-icon-real {
+  width: calc(var(--catlogue-native-icon-size, 24px) + 5px);
+  height: calc(var(--catlogue-native-icon-size, 24px) + 5px);
 }
 
-.x-eagle-instagram:hover { color: var(--secondary-text, rgb(115, 115, 115)); background: transparent; }
+.catlogue-instagram:hover { color: var(--secondary-text, rgb(115, 115, 115)); background: transparent; }
 
-.x-eagle-instagram-actions-right {
+.catlogue-instagram-actions-right {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
@@ -159,12 +161,12 @@
   white-space: nowrap;
 }
 
-.x-eagle-instagram-actions-right > * {
+.catlogue-instagram-actions-right > * {
   flex: 0 0 auto !important;
   margin-left: 0 !important;
 }
 
-.x-eagle-xhs-card {
+.catlogue-xhs-card {
   width: 24px;
   min-width: 24px;
   height: 24px;
@@ -173,55 +175,54 @@
   color: rgb(128, 128, 128);
 }
 
-.x-eagle-xhs-card .x-eagle-icon-outline,
-.x-eagle-xhs-card .x-eagle-icon-outline svg {
-  width: var(--x-eagle-native-icon-size, 18px);
-  height: var(--x-eagle-native-icon-size, 18px);
+.catlogue-xhs-card .catlogue-icon-outline,
+.catlogue-xhs-card .catlogue-icon-outline svg {
+  width: var(--catlogue-native-icon-size, 18px);
+  height: var(--catlogue-native-icon-size, 18px);
 }
-.x-eagle-xhs-card .x-eagle-icon-outline svg { stroke-width: 1.2; transform: none; }
-.x-eagle-xhs-card .x-eagle-icon-real {
-  width: calc(var(--x-eagle-native-icon-size, 18px) + 3px);
-  height: calc(var(--x-eagle-native-icon-size, 18px) + 3px);
+.catlogue-xhs-card .catlogue-icon-outline svg { stroke-width: 1.2; transform: none; }
+.catlogue-xhs-card .catlogue-icon-real {
+  width: calc(var(--catlogue-native-icon-size, 18px) + 3px);
+  height: calc(var(--catlogue-native-icon-size, 18px) + 3px);
 }
 
-.x-eagle-xhs-detail {
-  width: var(--x-eagle-native-action-width, 40px);
-  min-width: var(--x-eagle-native-action-width, 40px);
-  height: var(--x-eagle-native-action-height, 40px);
+.catlogue-xhs-detail {
+  box-sizing: border-box;
+  width: 32px;
+  min-width: 24px;
+  height: var(--catlogue-native-action-height, 40px);
   padding: 0;
   margin: 0;
-  flex: 0 0 var(--x-eagle-native-action-width, 40px);
+  flex: 0 1 32px;
   align-self: auto;
   vertical-align: middle;
   color: rgb(92, 92, 92);
 }
 
-.x-eagle-xhs-detail .x-eagle-icon-outline,
-.x-eagle-xhs-detail .x-eagle-icon-outline svg {
-  width: var(--x-eagle-native-icon-size, 24px);
-  height: var(--x-eagle-native-icon-size, 24px);
+.catlogue-xhs-detail .catlogue-icon-outline,
+.catlogue-xhs-detail .catlogue-icon-outline svg {
+  width: var(--catlogue-native-icon-size, 22px);
+  height: var(--catlogue-native-icon-size, 22px);
 }
-.x-eagle-xhs-detail .x-eagle-icon-outline svg { transform: none; }
-.x-eagle-xhs-detail .x-eagle-icon-real {
-  width: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
-  height: calc(var(--x-eagle-native-icon-size, 24px) + 5px);
+.catlogue-xhs-detail .catlogue-icon-outline svg { transform: none; }
+.catlogue-xhs-detail .catlogue-icon-real {
+  width: calc(var(--catlogue-native-icon-size, 22px) + 3px);
+  height: calc(var(--catlogue-native-icon-size, 22px) + 3px);
 }
-.x-eagle-xhs-card:hover,
-.x-eagle-xhs-detail:hover { color: rgb(255, 36, 66); background: transparent; }
+.catlogue-xhs-detail.catlogue-xhs-compact {
+  width: 24px;
+  min-width: 24px;
+  flex-basis: 24px;
+}
+.catlogue-xhs-detail.catlogue-xhs-compact .catlogue-icon-outline,
+.catlogue-xhs-detail.catlogue-xhs-compact .catlogue-icon-outline svg {
+  width: 20px;
+  height: 20px;
+}
+.catlogue-xhs-card:hover,
+.catlogue-xhs-detail:hover { color: rgb(255, 36, 66); background: transparent; }
 
-.x-eagle-xhs-inline-row {
-  display: flex !important;
-  flex-flow: row nowrap !important;
-  align-items: center !important;
-}
-
-.x-eagle-xhs-action-cluster {
-  display: inline-flex !important;
-  flex-flow: row nowrap !important;
-  align-items: center !important;
-}
-
-#x-eagle-toast {
+#catlogue-toast {
   position: fixed;
   left: 50%;
   bottom: 28px;
@@ -239,7 +240,7 @@
   box-shadow: 0 8px 28px rgba(0, 0, 0, .25);
 }
 
-.x-eagle-inspiration {
+.catlogue-inspiration {
   position: fixed;
   z-index: 2147483646;
   width: 284px;
@@ -256,21 +257,21 @@
   color: #1a1a1a;
   opacity: 0;
   transform: translateY(4px) scale(.98);
-  animation: x-eagle-inspiration-in .16s ease both;
+  animation: catlogue-inspiration-in .16s ease both;
   transition: background .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
 
-.x-eagle-inspiration:hover {
+.catlogue-inspiration:hover {
   background: rgba(255, 255, 255, .5);
   border-color: rgba(0, 0, 0, .2);
   box-shadow: 0 6px 20px rgba(0, 0, 0, .14);
 }
 
-@keyframes x-eagle-inspiration-in {
+@keyframes catlogue-inspiration-in {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-.x-eagle-inspiration-note {
+.catlogue-inspiration-note {
   display: block;
   width: 100%;
   box-sizing: border-box;
@@ -283,12 +284,12 @@
   outline: none;
 }
 
-.x-eagle-inspiration-note::placeholder { color: rgba(26, 26, 26, .4); }
-.x-eagle-inspiration-note:focus { border-color: rgba(0, 0, 0, .55); background: rgba(255, 255, 255, .95); }
+.catlogue-inspiration-note::placeholder { color: rgba(26, 26, 26, .4); }
+.catlogue-inspiration-note:focus { border-color: rgba(0, 0, 0, .55); background: rgba(255, 255, 255, .95); }
 
-.x-eagle-inspiration-recents { margin-top: 9px; }
+.catlogue-inspiration-recents { margin-top: 9px; }
 
-.x-eagle-inspiration-label {
+.catlogue-inspiration-label {
   display: block;
   margin: 2px 2px 6px;
   color: rgba(26, 26, 26, .55);
@@ -296,13 +297,13 @@
   letter-spacing: .04em;
 }
 
-.x-eagle-inspiration-recents-grid {
+.catlogue-inspiration-recents-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
-.x-eagle-inspiration-recent {
+.catlogue-inspiration-recent {
   appearance: none;
   min-width: 0;
   overflow: hidden;
@@ -318,22 +319,22 @@
   transition: background .15s ease, color .15s ease, border-color .15s ease;
 }
 
-.x-eagle-inspiration-recent:hover { border-color: rgba(0, 0, 0, .45); background: rgba(0, 0, 0, .06); }
+.catlogue-inspiration-recent:hover { border-color: rgba(0, 0, 0, .45); background: rgba(0, 0, 0, .06); }
 
-.x-eagle-inspiration-recent.active {
+.catlogue-inspiration-recent.active {
   border-color: #1a1a1a;
   background: #1a1a1a;
   color: #fff;
 }
 
-.x-eagle-inspiration-empty {
+.catlogue-inspiration-empty {
   display: block;
   padding: 4px 2px;
   color: rgba(26, 26, 26, .45);
   font: 500 11px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
 }
 
-.x-eagle-inspiration-more-toggle {
+.catlogue-inspiration-more-toggle {
   appearance: none;
   margin-top: 7px;
   border: 0;
@@ -344,9 +345,9 @@
   cursor: pointer;
 }
 
-.x-eagle-inspiration-more-toggle:hover { color: #1a1a1a; }
+.catlogue-inspiration-more-toggle:hover { color: #1a1a1a; }
 
-.x-eagle-inspiration-tree {
+.catlogue-inspiration-tree {
   margin-top: 6px;
   max-height: 200px;
   overflow-y: auto;
@@ -356,7 +357,7 @@
   padding: 4px;
 }
 
-.x-eagle-tree-row {
+.catlogue-tree-row {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -367,10 +368,10 @@
   user-select: none;
 }
 
-.x-eagle-tree-row:hover { background: rgba(0, 0, 0, .06); }
-.x-eagle-tree-row.active { background: #1a1a1a; color: #fff; }
+.catlogue-tree-row:hover { background: rgba(0, 0, 0, .06); }
+.catlogue-tree-row.active { background: #1a1a1a; color: #fff; }
 
-.x-eagle-tree-caret {
+.catlogue-tree-caret {
   width: 12px;
   flex: 0 0 12px;
   color: rgba(26, 26, 26, .55);
@@ -380,11 +381,11 @@
   transition: transform .12s ease;
 }
 
-.x-eagle-tree-row.expanded > .x-eagle-tree-caret { transform: rotate(90deg); }
-.x-eagle-tree-caret.leaf { visibility: hidden; }
-.x-eagle-tree-row.active .x-eagle-tree-caret { color: rgba(255, 255, 255, .7); }
+.catlogue-tree-row.expanded > .catlogue-tree-caret { transform: rotate(90deg); }
+.catlogue-tree-caret.leaf { visibility: hidden; }
+.catlogue-tree-row.active .catlogue-tree-caret { color: rgba(255, 255, 255, .7); }
 
-.x-eagle-tree-name {
+.catlogue-tree-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -392,20 +393,20 @@
   font: 500 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
 }
 
-.x-eagle-tree-children {
+.catlogue-tree-children {
   margin-left: 6px;
   padding-left: 10px;
   border-left: 1px dashed rgba(0, 0, 0, .18);
 }
 
-.x-eagle-inspiration-actions {
+.catlogue-inspiration-actions {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
   margin-top: 10px;
 }
 
-.x-eagle-inspiration-actions button {
+.catlogue-inspiration-actions button {
   appearance: none;
   border-radius: 999px;
   padding: 7px 16px;
@@ -414,26 +415,26 @@
   transition: background .15s ease, color .15s ease, border-color .15s ease, opacity .15s ease;
 }
 
-.x-eagle-inspiration-cancel {
+.catlogue-inspiration-cancel {
   border: 1px solid rgba(0, 0, 0, .28);
   background: transparent;
   color: rgba(26, 26, 26, .7);
 }
 
-.x-eagle-inspiration-cancel:hover { border-color: rgba(0, 0, 0, .55); background: rgba(0, 0, 0, .05); }
+.catlogue-inspiration-cancel:hover { border-color: rgba(0, 0, 0, .55); background: rgba(0, 0, 0, .05); }
 
-.x-eagle-inspiration-ok {
+.catlogue-inspiration-ok {
   border: 1px solid #1a1a1a;
   background: #1a1a1a;
   color: #fff;
 }
 
-.x-eagle-inspiration-ok:hover { background: #000; border-color: #000; }
+.catlogue-inspiration-ok:hover { background: #000; border-color: #000; }
 
-#x-eagle-toast[data-ok="false"] { background: rgba(135, 45, 36, .96); }
-#x-eagle-toast.visible { opacity: 1; transform: translate(-50%, 0); }
+#catlogue-toast[data-ok="false"] { background: rgba(135, 45, 36, .96); }
+#catlogue-toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
-#x-eagle-success-cat {
+#catlogue-success-cat {
   position: fixed;
   top: 6px;
   right: 6px;
@@ -448,12 +449,12 @@
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 6px 14px rgba(45, 28, 14, .2));
-  animation: x-eagle-success-cat 1500ms cubic-bezier(.2, .8, .2, 1) both;
+  animation: catlogue-success-cat 1500ms cubic-bezier(.2, .8, .2, 1) both;
 }
 
 /* A custom pet cutout is sized dynamically (width/height set inline by the
    content script) and pinned to the top-right corner of the screen. */
-#x-eagle-success-cat.x-eagle-pet {
+#catlogue-success-cat.catlogue-pet {
   top: 6px;
   right: 6px;
   left: auto;
@@ -463,7 +464,7 @@
   max-height: none;
 }
 
-@keyframes x-eagle-success-cat {
+@keyframes catlogue-success-cat {
   0% { opacity: 0; transform: translateY(-8px) scale(.72) rotate(-3deg); }
   12% { opacity: 1; transform: translateY(0) scale(1.04) rotate(1deg); }
   22% { transform: translateY(0) scale(1) rotate(0); }
@@ -472,10 +473,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #x-eagle-success-cat { animation: x-eagle-success-cat-fade 1500ms ease both; }
+  #catlogue-success-cat { animation: catlogue-success-cat-fade 1500ms ease both; }
 }
 
-@keyframes x-eagle-success-cat-fade {
+@keyframes catlogue-success-cat-fade {
   0%, 100% { opacity: 0; }
   12%, 78% { opacity: 1; }
 }

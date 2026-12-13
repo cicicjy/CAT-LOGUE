@@ -1,18 +1,18 @@
 /* Injected on demand into any active tab to play the full-screen cat rain
-   (used when the tab has no CAT·LOGUE content script). Self-contained: reads the
+   (used when the tab has no Catlogue content script). Self-contained: reads the
    pet cutout from chrome.storage and uses inline styles, so it works on any
    page. Nothing is uploaded; the overlay is removed when the rain finishes. */
 (function () {
   "use strict";
-  const runId = (window.__xeagleRainRunId || 0) + 1;
-  window.__xeagleRainRunId = runId;
-  if (typeof window.__xeagleRainCleanup === "function") window.__xeagleRainCleanup();
+  const runId = (window.__catlogueRainRunId || 0) + 1;
+  window.__catlogueRainRunId = runId;
+  if (typeof window.__catlogueRainCleanup === "function") window.__catlogueRainCleanup();
 
   chrome.storage.local.get({ petCutoutSmall: "" }).then(({ petCutoutSmall }) => {
-    if (window.__xeagleRainRunId !== runId) return;
+    if (window.__catlogueRainRunId !== runId) return;
     const imageSrc = petCutoutSmall || chrome.runtime.getURL("assets/cat-success.png");
     if (!imageSrc || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) {
-      if (window.__xeagleRainRunId === runId) window.__xeagleRainCleanup = null;
+      if (window.__catlogueRainRunId === runId) window.__catlogueRainCleanup = null;
       return;
     }
 
@@ -25,9 +25,9 @@
     const cleanup = () => {
       if (raf) cancelAnimationFrame(raf);
       overlay.remove();
-      if (window.__xeagleRainRunId === runId) window.__xeagleRainCleanup = null;
+      if (window.__catlogueRainRunId === runId) window.__catlogueRainCleanup = null;
     };
-    window.__xeagleRainCleanup = cleanup;
+    window.__catlogueRainCleanup = cleanup;
 
     const count = 48;
     const viewportW = window.innerWidth || 1200;
@@ -165,7 +165,7 @@
     const FORCE_FADE_AFTER_MS = 900;
     const forceFadeAt = Math.max(...drops.map((drop) => drop.start)) + FORCE_FADE_AFTER_MS;
     const frame = (t) => {
-      if (window.__xeagleRainRunId !== runId) {
+      if (window.__catlogueRainRunId !== runId) {
         cleanup();
         return;
       }
@@ -210,6 +210,6 @@
     };
     raf = requestAnimationFrame(frame);
   }).catch(() => {
-    if (window.__xeagleRainRunId === runId) window.__xeagleRainCleanup = null;
+    if (window.__catlogueRainRunId === runId) window.__catlogueRainCleanup = null;
   });
 })();

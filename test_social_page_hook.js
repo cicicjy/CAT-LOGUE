@@ -15,7 +15,7 @@ async function run(hostname, apiPath, body, expectedEvent, expectedCount = 2) {
     open() {}
     fire() { if (this.listeners.load) this.listeners.load.call(this); }
   }
-  const document = { dispatchEvent(event) { events.push(event); } };
+  const document = { addEventListener() {}, dispatchEvent(event) { events.push(event); } };
   const window = {
     fetch: async () => ({ ok: true, url: "https://" + hostname + apiPath, clone: () => ({ text: async () => body }) })
   };
@@ -37,12 +37,12 @@ async function run(hostname, apiPath, body, expectedEvent, expectedCount = 2) {
 }
 
 (async () => {
-  await run("www.instagram.com", "/graphql/query", '{"code":"ABC123","image_versions2":{}}', "x-eagle:instagram-response");
-  await run("www.xiaohongshu.com", "/api/sns/web/v1/feed", '{"noteId":"69669b5c000000001a0330c7","imageList":[]}', "x-eagle:xhs-response");
-  await run("www.rednote.com", "/api/sns/web/v1/feed", '{"noteId":"69669b5c000000001a0330c7","imageList":[]}', "x-eagle:xhs-response");
-  await run("www.instagram.com", "/api/v1/direct_v2/inbox/", '{"code":"PRIVATE","image_versions2":{}}', "x-eagle:instagram-response", 0);
-  await run("www.instagram.com", "/graphql/query", '{"thread_id":"PRIVATE","image_versions2":{}}', "x-eagle:instagram-response", 0);
-  await run("www.xiaohongshu.com", "/api/sns/web/v1/message/list", '{"noteId":"PRIVATE","imageList":[]}', "x-eagle:xhs-response", 0);
+  await run("www.instagram.com", "/graphql/query", '{"code":"ABC123","image_versions2":{}}', "catlogue:instagram-response");
+  await run("www.xiaohongshu.com", "/api/sns/web/v1/feed", '{"noteId":"69669b5c000000001a0330c7","imageList":[]}', "catlogue:xhs-response");
+  await run("www.rednote.com", "/api/sns/web/v1/feed", '{"noteId":"69669b5c000000001a0330c7","imageList":[]}', "catlogue:xhs-response");
+  await run("www.instagram.com", "/api/v1/direct_v2/inbox/", '{"code":"PRIVATE","image_versions2":{}}', "catlogue:instagram-response", 0);
+  await run("www.instagram.com", "/graphql/query", '{"thread_id":"PRIVATE","image_versions2":{}}', "catlogue:instagram-response", 0);
+  await run("www.xiaohongshu.com", "/api/sns/web/v1/message/list", '{"noteId":"PRIVATE","imageList":[]}', "catlogue:xhs-response", 0);
   console.log("social page hook tests: OK");
 })().catch((error) => {
   console.error(error);

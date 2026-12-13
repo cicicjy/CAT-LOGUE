@@ -1,4 +1,4 @@
-/* global TwitterEagleCore */
+/* global CatlogueCore */
 importScripts("core.js");
 
 const DEFAULT_SETTINGS = {
@@ -8,7 +8,7 @@ const DEFAULT_SETTINGS = {
   saveLocation: "folder" // folder (picked in Settings) | ask (save-as each time) | default (Chrome downloads)
 };
 
-const RETRY_ALARM = "x-eagle-retry";
+const RETRY_ALARM = "catlogue-retry";
 const PENDING_KEY = "pending-url-imports";
 const INSPIRATION_TAG = "剪辑灵感";
 const EAGLE_BASE_URL = "http://localhost:41595";
@@ -142,12 +142,12 @@ function taskName(task, settings) {
     } else {
       parts.push(label);
     }
-    return TwitterEagleCore.sanitizeName(parts.join(" · "));
+    return CatlogueCore.sanitizeName(parts.join(" · "));
   }
-  return TwitterEagleCore.sanitizeName([
+  return CatlogueCore.sanitizeName([
     settings.namePrefix || "Untitled",
     mediaLabel(task.kind) + position,
-    TwitterEagleCore.formatDate(task.createdAt)
+    CatlogueCore.formatDate(task.createdAt)
   ].join(" · "));
 }
 
@@ -177,7 +177,7 @@ async function importTask(task) {
   const settings = await getSettings();
   const platform = PLATFORM_INFO[task.platform] || PLATFORM_INFO.x;
   const tags = Array.from(new Set([platform.label, ...settings.tags].filter(Boolean)));
-  let annotation = "Imported directly by CAT·LOGUE from " + platform.label;
+  let annotation = "Imported directly by Catlogue from " + platform.label;
   if (task.inspiration) {
     if (!tags.includes(INSPIRATION_TAG)) tags.push(INSPIRATION_TAG);
     // The locate token goes into the annotation so the fresh item can be found
@@ -228,10 +228,10 @@ async function retryPending() {
 // --- No-Eagle download mode --------------------------------------------------
 // When Eagle is not running (or the user forces it), media is downloaded to
 // the chosen location instead of imported: the Chrome download folder (under
-// CAT·LOGUE/), a directory picked in Settings (File System Access handle), or
+// Catlogue/), a directory picked in Settings (File System Access handle), or
 // the system "save as" dialog every time.
 
-const DOWNLOAD_DIR_NAME = "CAT·LOGUE";
+const DOWNLOAD_DIR_NAME = "Catlogue";
 
 async function eagleReachable() {
   try {
@@ -261,7 +261,7 @@ function mediaExtension(task) {
 function saveDirHandle() {
   return new Promise((resolve) => {
     try {
-      const openReq = indexedDB.open("x-eagle-save-dir", 1);
+      const openReq = indexedDB.open("catlogue-save-dir", 1);
       openReq.onupgradeneeded = () => {
         if (!openReq.result.objectStoreNames.contains("dirs")) openReq.result.createObjectStore("dirs");
       };
@@ -287,7 +287,7 @@ async function downloadOne(task, settings) {
       const dir = await saveDirHandle();
       if (dir) {
         // Directly inside the chosen directory — a FileSystemDirectoryHandle
-        // cannot create files with a "/" in the name, so no CAT·LOGUE/ prefix.
+        // cannot create files with a "/" in the name, so no Catlogue/ prefix.
         const blob = await (await fetch(task.url)).blob();
         const handle = await dir.getFileHandle(baseName, { create: true });
         const writable = await handle.createWritable();
@@ -335,7 +335,7 @@ async function startArchive(platform, payload) {
   // Unique marker stored in the item annotation so the item(s) just saved can
   // be located again for the "name and organize" step (videos) or the brief
   // undo window (images). The real annotation is applied afterwards.
-  const locateToken = "xeagle:locate:" + Date.now().toString(36) + ":" + Math.random().toString(36).slice(2, 8);
+  const locateToken = "catlogue:locate:" + Date.now().toString(36) + ":" + Math.random().toString(36).slice(2, 8);
   const tasks = media.map((item, index) => ({
     id: platform + ":" + postId + ":" + (index + 1) + ":" + createdAt,
     platform,
@@ -545,7 +545,7 @@ function titleFromNote(note, label, total, index) {
   } else {
     parts.push(label + (total > 1 ? " " + index + "-" + total : ""));
   }
-  return TwitterEagleCore.sanitizeName(parts.join(" · "));
+  return CatlogueCore.sanitizeName(parts.join(" · "));
 }
 
 function labelFromExt(ext) {
@@ -641,7 +641,7 @@ async function handleInspirationFinalize(payload) {
   const platform = PLATFORM_INFO[String(payload.platform || "")] || PLATFORM_INFO.x;
   const annotation = inspiration
     ? note
-    : "Imported directly by CAT·LOGUE from " + platform.label;
+    : "Imported directly by Catlogue from " + platform.label;
   const items = await findItemsByToken(token);
   for (const item of items) {
     await eagleRequest("/api/item/update", {
@@ -683,7 +683,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
   if (message && message.type === "play-cat-rain") {
     // Full-screen celebration on the active tab, no matter the site: if the
-    // tab has a CAT·LOGUE content script we message it; otherwise we inject the
+    // tab has a Catlogue content script we message it; otherwise we inject the
     // self-contained rain player (activeTab permission covers the current tab).
     chrome.tabs.query({ active: true, currentWindow: true }).then((tabs) => {
       const tab = tabs && tabs[0];

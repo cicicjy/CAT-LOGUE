@@ -5,7 +5,7 @@ const DEFAULT_SETTINGS = {
   saveLocation: "folder"
 };
 
-const SAVE_DIR_DB = "x-eagle-save-dir";
+const SAVE_DIR_DB = "catlogue-save-dir";
 const SAVE_DIR_STORE = "dirs";
 const SAVE_DIR_KEY = "main";
 

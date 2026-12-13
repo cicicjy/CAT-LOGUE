@@ -1,8 +1,8 @@
-/* global XEagleUI, XEagleXhs */
+/* global CatlogueUI, CatlogueXhs */
 (() => {
   "use strict";
-  const EVENT_NAME = "x-eagle:xhs-response";
-  const DETAIL_BUTTON_ID = "x-eagle-xhs-detail-button";
+  const EVENT_NAME = "catlogue:xhs-response";
+  const DETAIL_BUTTON_ID = "catlogue-xhs-detail-button";
   const cache = new Map();
   const parsedScripts = new WeakSet();
   let scanTimer = null;
@@ -10,13 +10,13 @@
   function remember(records) {
     for (const record of records) {
       const current = cache.get(record.noteId);
-      if (!current || current.media.length < record.media.length) cache.set(record.noteId, record);
+      cache.set(record.noteId, CatlogueXhs.preferRecord(current, record));
       if (cache.size > 500) cache.delete(cache.keys().next().value);
     }
   }
 
   function parseBody(body) {
-    const parse = () => remember(XEagleXhs.parseResponseBody(body));
+    const parse = () => remember(CatlogueXhs.parseResponseBody(body));
     if ("requestIdleCallback" in window) requestIdleCallback(parse, { timeout: 1200 });
     else setTimeout(parse, 0);
   }
@@ -29,21 +29,24 @@
     } catch (_error) {}
   });
 
-  function parseEmbeddedData() {
+  function parseEmbeddedData(immediate = false) {
     for (const script of document.querySelectorAll("script")) {
-      if (parsedScripts.has(script)) continue;
+      if (!immediate && parsedScripts.has(script)) continue;
       parsedScripts.add(script);
-      if (/imageList|image_list|masterUrl|noteId|note_id/.test(script.textContent || "")) parseBody(script.textContent);
+      if (/imageList|image_list|masterUrl|noteId|note_id/.test(script.textContent || "")) {
+        if (immediate) remember(CatlogueXhs.parseResponseBody(script.textContent));
+        else parseBody(script.textContent);
+      }
     }
   }
 
   function currentPost() {
-    return XEagleXhs.noteFromUrl(location.href);
+    return CatlogueXhs.noteFromUrl(location.href);
   }
 
   function postFromElement(element) {
     for (const anchor of element.querySelectorAll("a[href]")) {
-      const post = XEagleXhs.noteFromUrl(anchor.href || anchor.getAttribute("href"));
+      const post = CatlogueXhs.noteFromUrl(anchor.href || anchor.getAttribute("href"));
       if (post) return post;
     }
     return null;
@@ -56,57 +59,123 @@
       "[class*='detail-container']",
       "[role='dialog']"
     ];
-    const candidates = selectors.flatMap((selector) => Array.from(document.querySelectorAll(selector)));
-    return candidates.find((element) => element.querySelector("video, [class*='interaction'], [class*='engage']")) || null;
+    const candidates = Array.from(new Set(
+      selectors.flatMap((selector) => Array.from(document.querySelectorAll(selector)))
+    )).filter((element) => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return rect.width >= 260 && rect.height >= 280 &&
+        style.display !== "none" && style.visibility !== "hidden" &&
+        element.querySelector("video, img, [class*='interaction'], [class*='engage']");
+    });
+
+    return candidates.sort((a, b) => {
+      const score = (element) => {
+        const rect = element.getBoundingClientRect();
+        let value = Math.min(30, rect.width * rect.height / 50000);
+        if (element.getAttribute("role") === "dialog") value += 60;
+        if (element.querySelector("video, [class*='swiper'], [class*='carousel'], [class*='media']")) value += 24;
+        if (element.querySelector("[class*='interaction'], [class*='engage'], [class*='bottom-bar']")) value += 20;
+        return value;
+      };
+      return score(b) - score(a);
+    })[0] || null;
   }
 
   function mediaContainer(root) {
     return root || detailRoot() || document.querySelector("main") || document;
   }
 
-  function fallbackMedia(root, post) {
-    const container = mediaContainer(root);
+  const EXCLUDED_MEDIA = "[class*='comment'], [class*='avatar'], [class*='recommend'], [class*='related'], .catlogue-save";
+  const POST_MEDIA = ".media-container, [class*='note-media'], [class*='swiper'], [class*='carousel'], a.cover, .cover";
+
+  function postVideos(container) {
+    return Array.from(container.querySelectorAll("video")).filter((video) => !video.closest(EXCLUDED_MEDIA));
+  }
+
+  function isVideoContainer(container) {
+    return !!container && (postVideos(container).length > 0 ||
+      Array.from(container.querySelectorAll(".video-player-media, [class*='play-icon'], [class*='video-icon']"))
+        .some((element) => !element.closest(EXCLUDED_MEDIA)));
+  }
+
+  function fallbackMedia(root, post, videoOnly = false) {
+    // Never scan the document/main: those also contain unrelated feed items.
+    const container = root || detailRoot();
+    if (!container) return [];
     const found = new Map();
-    for (const video of container.querySelectorAll("video")) {
-      const url = XEagleXhs.safeUrl(video.currentSrc || video.src);
+    const videos = postVideos(container);
+    for (const video of videos) {
+      const sources = [video.currentSrc, video.src, ...Array.from(video.querySelectorAll("source"), (source) => source.src)];
+      const url = sources.map(CatlogueXhs.safeUrl).find(Boolean);
       if (url) found.set(url, { kind: "video", url, extension: "mp4" });
-    }
-    for (const image of container.querySelectorAll("img")) {
-      const url = XEagleXhs.safeUrl(image.currentSrc || image.src);
-      if (!url || !/\.(?:xhscdn\.(?:com|net)|xhsimg\.com|rednotecdn\.com)$/i.test(new URL(url).hostname)) continue;
-      if (/avatar/i.test(url) || image.naturalWidth && image.naturalWidth < 240) continue;
-      found.set(url, { kind: "photo", url, extension: "jpg" });
     }
 
     const routePost = currentPost();
-    if (post && routePost && routePost.noteId === post.noteId) {
+    const canonical = document.querySelector('meta[property="og:url"], link[rel="canonical"]');
+    const metaPost = canonical && CatlogueXhs.noteFromUrl(canonical.getAttribute("content") || canonical.getAttribute("href"));
+    if (!found.size && post && routePost && routePost.noteId === post.noteId && metaPost && metaPost.noteId === post.noteId) {
       for (const meta of document.querySelectorAll(
         'meta[property="og:video"], meta[property="og:video:url"], meta[name="twitter:player:stream"]'
       )) {
-        const url = XEagleXhs.safeUrl(meta.getAttribute("content"));
+        const url = CatlogueXhs.safeUrl(meta.getAttribute("content"));
         if (url) found.set(url, { kind: "video", url, extension: "mp4" });
+      }
+    }
+    if (found.size) return Array.from(found.values());
+    // A blob-backed or loading video must never turn into a photo import.
+    if (videoOnly || isVideoContainer(container)) return [];
+
+    for (const area of container.querySelectorAll(POST_MEDIA)) {
+      if (area.closest(EXCLUDED_MEDIA)) continue;
+      for (const image of area.querySelectorAll("img")) {
+        if (image.closest(EXCLUDED_MEDIA)) continue;
+        const url = CatlogueXhs.safeUrl(image.currentSrc || image.src);
+        if (!url || !/\.(?:xhscdn\.(?:com|net)|xhsimg\.com|rednotecdn\.com)$/i.test(new URL(url).hostname)) continue;
+        if (/avatar/i.test(url) || image.naturalWidth && image.naturalWidth < 240) continue;
+        found.set(url, { kind: "photo", url, extension: "jpg" });
       }
     }
     return Array.from(found.values());
   }
 
   async function archive(post, button, root, event) {
-    const record = cache.get(post.noteId);
-    const media = record && record.media.length ? record.media : fallbackMedia(root, post);
+    if (button.dataset.resolving === "true") return;
+    button.dataset.resolving = "true";
+    CatlogueUI.setButtonState(button, "busy");
+    parseEmbeddedData(true);
+    let media = [];
+    for (let attempt = 0; attempt < 9; attempt += 1) {
+      document.dispatchEvent(new CustomEvent("catlogue:xhs-request-state", { detail: post.noteId }));
+      // State responses use the same deferred parser as network responses.
+      await new Promise((resolve) => setTimeout(resolve, attempt ? 250 : 0));
+      if (!button.isConnected) break;
+      const record = cache.get(post.noteId);
+      const videoOnly = !!(record && record.isVideo) || isVideoContainer(root);
+      const fallback = fallbackMedia(root, post, videoOnly);
+      const cached = record ? record.media : [];
+      media = cached.some((item) => item.kind === "video") ? cached :
+        fallback.some((item) => item.kind === "video") ? fallback :
+        videoOnly ? [] : cached.length ? cached : fallback;
+      if (media.length) break;
+    }
+    delete button.dataset.resolving;
+    if (!button.isConnected) return;
+    CatlogueUI.setButtonState(button, "");
     if (!media.length) {
-      XEagleUI.toast("Media is not ready. Open the note and try again", false);
-      XEagleUI.setButtonState(button, "error");
+      CatlogueUI.toast("Media is not ready. Open the note and try again", false);
+      CatlogueUI.setButtonState(button, "error");
       return;
     }
     const payload = { platform: "xiaohongshu", postId: post.noteId, website: post.website, media };
-    XEagleUI.startInspiration(payload, button, mediaContainer(root), event);
+    CatlogueUI.startInspiration(payload, button, mediaContainer(root), event);
   }
 
   function cardForAnchor(anchor) {
     const card = anchor.closest("[class*='note-item'], [class*='feed-item'], article, section");
     if (!card) return null;
     const ids = new Set(Array.from(card.querySelectorAll("a[href]"))
-      .map((item) => XEagleXhs.noteFromUrl(item.href || item.getAttribute("href")))
+      .map((item) => CatlogueXhs.noteFromUrl(item.href || item.getAttribute("href")))
       .filter(Boolean).map((post) => post.noteId));
     return ids.size <= 1 ? card : null;
   }
@@ -161,10 +230,15 @@
   }
 
   function actionMarker(root, pattern) {
+    return actionMarkers(root, pattern)[0] || null;
+  }
+
+  function actionMarkers(root, pattern) {
+    if (!root) return [];
     const candidates = Array.from(root.querySelectorAll(
       "[class*='like'], [class*='collect'], [class*='favorite'], [class*='star'], [class*='save'], [class*='comment'], [class*='share'], [aria-label], [title]"
     ));
-    return candidates.find((element) => pattern.test(classText(element) + " " + labelText(element))) || null;
+    return candidates.filter((element) => pattern.test(classText(element) + " " + labelText(element)));
   }
 
   function directActionChild(container, element) {
@@ -175,24 +249,44 @@
 
   function nativeActionCluster(root) {
     if (!root) return null;
-    const share = actionMarker(root, /share|分享/);
-    let node = share;
-    while (node && node !== root) {
-      const parent = node.parentElement;
-      if (!parent) break;
-      const icons = parent.querySelectorAll("svg").length;
-      const kinds = [
-        /like|赞/,
-        /collect|favorite|star|收藏/,
-        /comment|评论/,
-        /share|分享/
-      ].filter((pattern) => actionMarker(parent, pattern)).length;
-      if (kinds >= 3 && icons >= 3 && icons <= 8 && parent.children.length >= 3 && parent.children.length <= 10) {
-        return parent;
+    const rootRect = root.getBoundingClientRect();
+    const clusters = new Set();
+    for (const share of actionMarkers(root, /share|分享/)) {
+      let node = share;
+      while (node && node !== root) {
+        const parent = node.parentElement;
+        if (!parent) break;
+        const icons = parent.querySelectorAll("svg").length;
+        const kinds = [
+          /like|赞/,
+          /collect|favorite|star|收藏/,
+          /comment|评论/,
+          /share|分享/
+        ].filter((pattern) => actionMarker(parent, pattern)).length;
+        if (kinds >= 3 && icons >= 3 && icons <= 9 && parent.children.length >= 3 && parent.children.length <= 11) {
+          clusters.add(parent);
+          break;
+        }
+        node = parent;
       }
-      node = parent;
     }
-    return null;
+
+    return Array.from(clusters).filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return rect.width > 80 && rect.height >= 24 && rect.height <= 80 &&
+        rect.right > rootRect.left && rect.left < rootRect.right &&
+        rect.bottom > rootRect.top && rect.top < rootRect.bottom;
+    }).sort((a, b) => {
+      const score = (element) => {
+        const rect = element.getBoundingClientRect();
+        const bottomGap = Math.abs(rootRect.bottom - rect.bottom);
+        const style = getComputedStyle(element);
+        return Math.max(0, 80 - bottomGap / 3) +
+          (style.display === "flex" || style.display === "inline-flex" ? 24 : 0) +
+          element.querySelectorAll("svg").length * 2;
+      };
+      return score(b) - score(a);
+    })[0] || null;
   }
 
   function mirrorNativeAction(button, nativeAction) {
@@ -200,12 +294,11 @@
     const slot = nativeAction.getBoundingClientRect();
     const icon = nativeAction.querySelector && nativeAction.querySelector("svg");
     const iconRect = icon && icon.getBoundingClientRect ? icon.getBoundingClientRect() : null;
-    if (button.classList.contains("x-eagle-xhs-detail")) {
-      if (slot.width >= 30 && slot.width <= 64) button.style.setProperty("--x-eagle-native-action-width", Math.round(slot.width) + "px");
-      if (slot.height >= 30 && slot.height <= 64) button.style.setProperty("--x-eagle-native-action-height", Math.round(slot.height) + "px");
+    if (button.classList.contains("catlogue-xhs-detail")) {
+      if (slot.height >= 30 && slot.height <= 64) button.style.setProperty("--catlogue-native-action-height", Math.round(slot.height) + "px");
     }
     if (iconRect && iconRect.width >= 16 && iconRect.width <= 36) {
-      button.style.setProperty("--x-eagle-native-icon-size", Math.round(iconRect.width) + "px");
+      button.style.setProperty("--catlogue-native-icon-size", Math.round(iconRect.width) + "px");
     }
   }
 
@@ -261,18 +354,25 @@
 
   function detailActionArea(root) {
     const bottomRow = detailBottomRow(root);
+    const cluster = nativeActionCluster(bottomRow) || nativeActionCluster(root);
+    if (cluster) {
+      const share = actionMarker(cluster, /share|分享/);
+      const after = directActionChild(cluster, share);
+      return after ? { container: cluster, after } : null;
+    }
+
+    /* Rednote/XHS occasionally ships icon-only action bars without stable
+       class names or accessible labels. In that variant the geometry-based
+       bottom-row detector is still reliable. Insert into the existing flex
+       row, but never change the host row's display or flow properties. */
     if (bottomRow) {
-      const cluster = nativeActionCluster(bottomRow);
-      if (cluster) {
-        cluster.classList.add("x-eagle-xhs-action-cluster");
-        const share = actionMarker(cluster, /share|分享/);
-        return { container: cluster, after: directActionChild(cluster, share) };
+      const style = getComputedStyle(bottomRow);
+      const isFlex = style.display === "flex" || style.display === "inline-flex";
+      if (isFlex) {
+        const share = actionMarker(bottomRow, /share|分享/);
+        const after = directActionChild(bottomRow, share);
+        return { container: bottomRow, after };
       }
-      bottomRow.classList.add("x-eagle-xhs-inline-row");
-      const share = actionMarker(bottomRow, /share|分享/);
-      let after = share;
-      while (after && after.parentElement !== bottomRow) after = after.parentElement;
-      return { container: bottomRow, after };
     }
 
     const share = actionMarker(root, /share|分享/);
@@ -283,8 +383,12 @@
       const signature = Array.from(parent.querySelectorAll(
         ":scope > [class*='like'], :scope > [class*='collect'], :scope > [class*='comment'], :scope > [class*='share'], :scope > button, :scope > [role='button']"
       )).length;
-      if (signature >= 2 && parent.children.length <= 10) {
-        parent.classList.add("x-eagle-xhs-inline-row");
+      const style = getComputedStyle(parent);
+      const rect = parent.getBoundingClientRect();
+      const rootRect = root.getBoundingClientRect();
+      const isFlex = style.display === "flex" || style.display === "inline-flex";
+      if (signature >= 2 && parent.children.length <= 10 && isFlex &&
+        rect.height >= 24 && rect.height <= 80 && Math.abs(rootRect.bottom - rect.bottom) <= 160) {
         let after = node;
         while (after && after.parentElement !== parent) after = after.parentElement;
         return { container: parent, after };
@@ -292,20 +396,7 @@
       node = parent;
     }
 
-    const candidates = Array.from(root.querySelectorAll(
-      "[class*='interactions'], [class*='engage-bar'], [class*='interaction-container'], [class*='bottom-bar']"
-    ));
-    const container = candidates.sort((a, b) => {
-      const score = (element) => {
-        const text = classText(element) + " " + Array.from(element.querySelectorAll("[class], [aria-label], [title]"))
-          .slice(0, 80).map((child) => classText(child) + " " + labelText(child)).join(" ");
-        return ["like", "collect", "comment", "share", "赞", "收藏", "评论", "分享"]
-          .reduce((total, word) => total + (text.includes(word) ? 2 : 0), 0);
-      };
-      return score(b) - score(a);
-    })[0];
-    if (container) container.classList.add("x-eagle-xhs-inline-row");
-    return container ? { container, after: null } : null;
+    return null;
   }
 
   function insert(area, button) {
@@ -315,21 +406,31 @@
     else area.container.appendChild(button);
   }
 
+  function fitDetailButton(button, detail) {
+    requestAnimationFrame(() => {
+      if (!button.isConnected || !detail.isConnected) return;
+      const buttonRect = button.getBoundingClientRect();
+      const detailRect = detail.getBoundingClientRect();
+      const clipped = buttonRect.right > detailRect.right + 1 || buttonRect.left < detailRect.left - 1;
+      if (clipped) button.classList.add("catlogue-xhs-compact");
+    });
+  }
+
   function scanCards(detail) {
     const seen = new Set();
     for (const anchor of document.querySelectorAll("a[href*='/explore/'], a[href*='/discovery/item/']")) {
       if (detail && detail.contains(anchor)) continue;
-      const post = XEagleXhs.noteFromUrl(anchor.href || anchor.getAttribute("href"));
+      const post = CatlogueXhs.noteFromUrl(anchor.href || anchor.getAttribute("href"));
       if (!post) continue;
       const card = cardForAnchor(anchor);
       if (!card || seen.has(card)) continue;
       seen.add(card);
-      const existing = card.querySelector(".x-eagle-xhs-card");
+      const existing = card.querySelector(".catlogue-xhs-card");
       if (existing && existing.dataset.noteId === post.noteId) continue;
       if (existing) existing.remove();
       const area = cardActionArea(card);
       if (!area) continue;
-      const button = XEagleUI.createIconButton((target, event) => archive(post, target, card, event), "x-eagle-xhs-card");
+      const button = CatlogueUI.createIconButton((target, event) => archive(post, target, card, event), "catlogue-xhs-card");
       button.dataset.noteId = post.noteId;
       insert(area, button);
     }
@@ -342,14 +443,18 @@
       if (existing) existing.remove();
       return;
     }
-    if (existing && existing.dataset.noteId === post.noteId && detail.contains(existing)) return;
+    if (existing && existing.dataset.noteId === post.noteId && detail.contains(existing)) {
+      fitDetailButton(existing, detail);
+      return;
+    }
     if (existing) existing.remove();
     const area = detailActionArea(detail);
     if (!area) return;
-    const button = XEagleUI.createIconButton((target, event) => archive(post, target, detail, event), "x-eagle-xhs-detail");
+    const button = CatlogueUI.createIconButton((target, event) => archive(post, target, detail, event), "catlogue-xhs-detail");
     button.id = DETAIL_BUTTON_ID;
     button.dataset.noteId = post.noteId;
     insert(area, button);
+    fitDetailButton(button, detail);
   }
 
   function scan() {
@@ -360,11 +465,16 @@
   }
 
   function scheduleScan() {
-    clearTimeout(scanTimer);
-    scanTimer = setTimeout(scan, 160);
+    if (scanTimer !== null) return;
+    scanTimer = setTimeout(() => {
+      scanTimer = null;
+      scan();
+    }, 120);
   }
 
   const observer = new MutationObserver(scheduleScan);
   observer.observe(document.documentElement, { childList: true, subtree: true });
+  window.addEventListener("popstate", scheduleScan);
+  window.addEventListener("resize", scheduleScan, { passive: true });
   scheduleScan();
 })();

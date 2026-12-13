@@ -54,7 +54,7 @@ vm.runInNewContext(source, {
   await window.fetch("https://x.com/i/api/graphql/query/TweetDetail");
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(events.length, 3);
-  assert.equal(events.every((event) => event.type === "x-eagle:tweet-response"), true);
+  assert.equal(events.every((event) => event.type === "catlogue:tweet-response"), true);
   console.log("page hook tests: OK");
 })().catch((error) => {
   console.error(error);

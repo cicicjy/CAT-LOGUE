@@ -1,9 +1,9 @@
 (() => {
   "use strict";
-  if (window.__xEagleMediaHookInstalled) return;
-  window.__xEagleMediaHookInstalled = true;
+  if (window.__catlogueMediaHookInstalled) return;
+  window.__catlogueMediaHookInstalled = true;
 
-  const EVENT_NAME = "x-eagle:tweet-response";
+  const EVENT_NAME = "catlogue:tweet-response";
   const TWEET_QUERY = /\/(?:i\/api\/)?graphql\/[^/]+\/(?:TweetDetail|TweetResultByRestId|TweetResultsByRestIds|UserTweets|UserMedia|HomeTimeline|HomeLatestTimeline|UserTweetsAndReplies|UserHighlightsTweets|UserArticlesTweets|Bookmarks|Likes|CommunitiesExploreTimeline|ListLatestTweetsTimeline|SearchTimeline)(?:[/?#]|$)/;
 
   function matches(urlLike) {
@@ -15,10 +15,7 @@
   }
 
   function emit(url, body) {
-    // X currently serves quote/repost videos in more than one response shape.
-    // Keep the hook restricted to tweet GraphQL requests, but accept both the
-    // legacy entities field and the newer mediaDetails/videoInfo variants.
-    if (!body || !/(?:extended_entities|mediaDetails|media_details|video_info|videoInfo)/.test(body)) return;
+    if (!body || !/(?:extended_entities|media_entities2|mediaDetails|media_details|video_info|videoInfo)/.test(body)) return;
     document.dispatchEvent(new CustomEvent(EVENT_NAME, {
       detail: JSON.stringify({ url: String(url), body })
     }));

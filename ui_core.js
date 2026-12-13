@@ -41,7 +41,7 @@
 
   function platformKey(extraClass) {
     const value = String(extraClass || "");
-    if (value.includes("x-eagle-x")) return "x";
+    if (value.includes("catlogue-x")) return "x";
     if (value.includes("instagram")) return "instagram";
     if (value.includes("xhs")) return "xiaohongshu";
     return "";
@@ -53,11 +53,11 @@
   function applyIdleIcon(outline, silhouette, pet, platform) {
     if (!outline) return;
     const style = pet.petIconStyle;
-    const showCutout = !!pet.petCutoutSmall && (style === "cutout" || !style);
+    const src = pet.petSilhouettes && pet.petSilhouettes[platform];
+    const showCutout = !!pet.petCutoutSmall && !!src && (style === "cutout" || !style);
     if (showCutout) {
-      const src = pet.petSilhouettes && pet.petSilhouettes[platform];
-      silhouette.hidden = !src;
-      if (src) silhouette.src = src;
+      silhouette.hidden = false;
+      silhouette.src = src;
       const currentSvg = outline.querySelector && outline.querySelector("svg");
       if (currentSvg) currentSvg.style.display = "none";
     } else {
@@ -70,15 +70,15 @@
   function refreshPetButtons(pet) {
     if (!document || !document.querySelectorAll) return;
     const fallback = runtimeUrl("assets/cat-success.png");
-    for (const button of document.querySelectorAll("button.x-eagle-save")) {
+    for (const button of document.querySelectorAll("button.catlogue-save")) {
       const platform = platformKey(button.className);
-      const outline = button.querySelector && button.querySelector(".x-eagle-icon-outline");
-      const silhouette = button.querySelector && button.querySelector("img.x-eagle-icon-silhouette");
+      const outline = button.querySelector && button.querySelector(".catlogue-icon-outline");
+      const silhouette = button.querySelector && button.querySelector("img.catlogue-icon-silhouette");
       if (outline && silhouette) applyIdleIcon(outline, silhouette, pet, platform);
-      const real = button.querySelector && button.querySelector("img.x-eagle-icon-real");
+      const real = button.querySelector && button.querySelector("img.catlogue-icon-real");
       if (real) {
         real.src = pet.petCutoutSmall || fallback;
-        if (real.classList && real.classList.toggle) real.classList.toggle("x-eagle-pet", !!pet.petCutoutSmall);
+        if (real.classList && real.classList.toggle) real.classList.toggle("catlogue-pet", !!pet.petCutoutSmall);
       }
     }
   }
@@ -311,10 +311,10 @@
   } catch (_error) {}
 
   function toast(message, ok) {
-    let element = document.getElementById("x-eagle-toast");
+    let element = document.getElementById("catlogue-toast");
     if (!element) {
       element = document.createElement("div");
-      element.id = "x-eagle-toast";
+      element.id = "catlogue-toast";
       document.documentElement.appendChild(element);
     }
     element.textContent = message;
@@ -380,19 +380,19 @@
   }
 
   function celebrate() {
-    const previous = document.getElementById("x-eagle-success-cat");
+    const previous = document.getElementById("catlogue-success-cat");
     if (previous) previous.remove();
     playPop();
     const catUrl = runtimeUrl("assets/cat-success.png");
     const cat = document.createElement("img");
-    cat.id = "x-eagle-success-cat";
+    cat.id = "catlogue-success-cat";
     cat.alt = "";
     cat.setAttribute("aria-hidden", "true");
     getPetImages().then((pet) => {
       const src = pet.petCutoutLarge || catUrl;
       if (!src) return;
       cat.src = src;
-      if (pet.petCutoutLarge && cat.classList && cat.classList.add) cat.classList.add("x-eagle-pet");
+      if (pet.petCutoutLarge && cat.classList && cat.classList.add) cat.classList.add("catlogue-pet");
       document.documentElement.appendChild(cat);
       if (pet.petCutoutLarge) sizeSuccessCat(cat, src);
       setTimeout(() => cat.remove(), 1500);
@@ -418,7 +418,7 @@
   function createButton(onClick, extraClass = "") {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "x-eagle-save" + (extraClass ? " " + extraClass : "");
+    button.className = "catlogue-save" + (extraClass ? " " + extraClass : "");
     button.title = "Save all media to Eagle";
     button.setAttribute("aria-label", "Save all media to Eagle");
     button.innerHTML = CAT_ICON + "<span>Eagle</span>";
@@ -429,19 +429,19 @@
     const button = document.createElement("button");
     const catUrl = runtimeUrl("assets/cat-success.png");
     button.type = "button";
-    button.className = "x-eagle-save x-eagle-icon-only" + (extraClass ? " " + extraClass : "");
+    button.className = "catlogue-save catlogue-icon-only" + (extraClass ? " " + extraClass : "");
     button.title = "Save all media to Eagle";
     button.setAttribute("aria-label", "Save all media to Eagle");
     const real = document.createElement("img");
-    real.className = "x-eagle-icon-real";
+    real.className = "catlogue-icon-real";
     real.alt = "";
     // The idle icon: cat outline / dog outline / the pet's platform-colored
     // cutout outline (choose in Settings).
     const outline = document.createElement("span");
-    outline.className = "x-eagle-icon-outline";
+    outline.className = "catlogue-icon-outline";
     outline.innerHTML = CAT_ICON;
     const silhouette = document.createElement("img");
-    silhouette.className = "x-eagle-icon-silhouette";
+    silhouette.className = "catlogue-icon-silhouette";
     silhouette.alt = "";
     silhouette.hidden = true;
     outline.appendChild(silhouette);
@@ -452,14 +452,14 @@
       const src = pet.petCutoutSmall || catUrl;
       if (src) {
         real.src = src;
-        if (pet.petCutoutSmall && real.classList && real.classList.add) real.classList.add("x-eagle-pet");
+        if (pet.petCutoutSmall && real.classList && real.classList.add) real.classList.add("catlogue-pet");
       }
     });
     button.appendChild(real);
     if (!catUrl) {
       button.disabled = true;
-      button.title = "Refresh this page to reconnect CAT·LOGUE";
-      button.setAttribute("aria-label", "Refresh this page to reconnect CAT·LOGUE");
+      button.title = "Refresh this page to reconnect Catlogue";
+      button.setAttribute("aria-label", "Refresh this page to reconnect Catlogue");
     }
     return bindButton(button, onClick);
   }
@@ -616,25 +616,25 @@
     let timer = null;
 
     const panel = document.createElement("div");
-    panel.className = "x-eagle-inspiration";
+    panel.className = "catlogue-inspiration";
     panel.setAttribute("role", "dialog");
     panel.innerHTML =
-      '<input class="x-eagle-inspiration-note" type="text" autocomplete="off" maxlength="220" ' +
+      '<input class="catlogue-inspiration-note" type="text" autocomplete="off" maxlength="220" ' +
       'placeholder="手法 @ 时间点 · 为什么好" aria-label="吸引你的点（可选）">' +
-      '<div class="x-eagle-inspiration-recents">' +
-      '<span class="x-eagle-inspiration-label">最近文件夹</span>' +
-      '<div class="x-eagle-inspiration-recents-grid" data-role="recents"></div>' +
-      '<span class="x-eagle-inspiration-empty" data-role="recents-loading">Reading your folders…</span>' +
-      '<button type="button" class="x-eagle-inspiration-more-toggle" data-role="toggle" hidden>全部文件夹</button>' +
-      '<div class="x-eagle-inspiration-tree" data-role="tree" hidden></div>' +
+      '<div class="catlogue-inspiration-recents">' +
+      '<span class="catlogue-inspiration-label">最近文件夹</span>' +
+      '<div class="catlogue-inspiration-recents-grid" data-role="recents"></div>' +
+      '<span class="catlogue-inspiration-empty" data-role="recents-loading">Reading your folders…</span>' +
+      '<button type="button" class="catlogue-inspiration-more-toggle" data-role="toggle" hidden>全部文件夹</button>' +
+      '<div class="catlogue-inspiration-tree" data-role="tree" hidden></div>' +
       "</div>" +
-      '<div class="x-eagle-inspiration-actions">' +
-      '<button type="button" class="x-eagle-inspiration-cancel" data-action="cancel">取消</button>' +
-      '<button type="button" class="x-eagle-inspiration-ok" data-action="confirm">确认</button>' +
+      '<div class="catlogue-inspiration-actions">' +
+      '<button type="button" class="catlogue-inspiration-cancel" data-action="cancel">取消</button>' +
+      '<button type="button" class="catlogue-inspiration-ok" data-action="confirm">确认</button>' +
       "</div>";
     document.documentElement.appendChild(panel);
 
-    const input = panel.querySelector(".x-eagle-inspiration-note");
+    const input = panel.querySelector(".catlogue-inspiration-note");
     const recentsGrid = panel.querySelector('[data-role="recents"]');
     const recentsLoading = panel.querySelector('[data-role="recents-loading"]');
     const toggle = panel.querySelector('[data-role="toggle"]');
@@ -693,7 +693,7 @@
     function selectFolder(id, name, row) {
       selectedFolderId = String(id || "");
       selectedFolderName = String(name || "");
-      for (const el of panel.querySelectorAll(".x-eagle-inspiration-recent, .x-eagle-tree-row")) {
+      for (const el of panel.querySelectorAll(".catlogue-inspiration-recent, .catlogue-tree-row")) {
         el.classList.toggle("active", el === row);
       }
       interacted = true;
@@ -704,14 +704,14 @@
       recentsGrid.innerHTML = "";
       const visible = (Array.isArray(folders) ? folders : []).filter((folder) => folder && folder.name);
       if (!visible.length) {
-        recentsGrid.innerHTML = '<span class="x-eagle-inspiration-empty">No recent folders yet</span>';
+        recentsGrid.innerHTML = '<span class="catlogue-inspiration-empty">No recent folders yet</span>';
         return;
       }
       for (const folder of visible) {
         const name = String(folder.name).trim();
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "x-eagle-inspiration-recent" + (folder.id === selectedFolderId ? " active" : "");
+        button.className = "catlogue-inspiration-recent" + (folder.id === selectedFolderId ? " active" : "");
         button.title = name;
         button.textContent = name;
         button.addEventListener("click", () => selectFolder(folder.id, name, button));
@@ -723,21 +723,21 @@
       const children = Array.isArray(folder && folder.children) ? folder.children : [];
       const wrap = document.createElement("div");
       const row = document.createElement("div");
-      row.className = "x-eagle-tree-row" + (folder.id === selectedFolderId ? " active" : "");
+      row.className = "catlogue-tree-row" + (folder.id === selectedFolderId ? " active" : "");
       row.style.paddingLeft = (8 + depth * 14) + "px";
       row.innerHTML =
-        '<span class="x-eagle-tree-caret' + (children.length ? "" : " leaf") + '">▸</span>' +
-        '<span class="x-eagle-tree-name">' + escapeHtml(folder.name || "") + "</span>";
+        '<span class="catlogue-tree-caret' + (children.length ? "" : " leaf") + '">▸</span>' +
+        '<span class="catlogue-tree-name">' + escapeHtml(folder.name || "") + "</span>";
       row.addEventListener("click", () => selectFolder(folder.id, folder.name, row));
       wrap.appendChild(row);
       if (children.length) {
         // All subfolders render expanded by default so nested folders are
         // visible right away; the caret collapses/expands on demand.
         const childBox = document.createElement("div");
-        childBox.className = "x-eagle-tree-children";
+        childBox.className = "catlogue-tree-children";
         for (const child of children) childBox.appendChild(buildTreeRow(child, depth + 1));
         row.classList.add("expanded");
-        const caret = row.querySelector(".x-eagle-tree-caret");
+        const caret = row.querySelector(".catlogue-tree-caret");
         caret.addEventListener("click", (event) => {
           event.stopPropagation();
           childBox.hidden = !childBox.hidden;
@@ -784,7 +784,7 @@
       }
       treeBox.dataset.loading = "1";
       treeBox.hidden = false;
-      treeBox.innerHTML = '<span class="x-eagle-inspiration-empty">Reading your folders…</span>';
+      treeBox.innerHTML = '<span class="catlogue-inspiration-empty">Reading your folders…</span>';
       listFolders(false)
         .then((folders) => {
           treeBox.dataset.loaded = "1";
@@ -794,7 +794,7 @@
         })
         .catch(() => {
           delete treeBox.dataset.loading;
-          treeBox.innerHTML = '<span class="x-eagle-inspiration-empty">Couldn\'t read folders.</span>';
+          treeBox.innerHTML = '<span class="catlogue-inspiration-empty">Couldn\'t read folders.</span>';
         });
     }
 
@@ -813,7 +813,7 @@
         loadTree();
         return;
       }
-      if (target.classList.contains("x-eagle-inspiration-recent")) return; // own listener
+      if (target.classList.contains("catlogue-inspiration-recent")) return; // own listener
       if (target.dataset && target.dataset.action === "confirm") {
         finish(input.value, selectedFolderId);
         return;
@@ -869,7 +869,7 @@
     return inspirationMessage("inspiration-finalize", { token, note, platform, inspiration: inspiration === true });
   }
 
-  root.XEagleUI = {
+  root.CatlogueUI = {
     CAT_ICON,
     celebrate,
     createButton,

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "minimum_chrome_version": "102",
-  "name": "CAT·LOGUE",
-  "version": "3.9.7",
+  "name": "Catlogue",
+  "version": "3.9.12",
   "description": "Save accessible post images and videos to a local media library or a folder on your computer.",
   "permissions": [
     "alarms",
@@ -44,45 +44,89 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["page_hook.js"],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "page_hook.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://x.com/*", "https://twitter.com/*"],
-      "js": ["media_core.js", "ui_core.js", "content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*"
+      ],
+      "js": [
+        "media_core.js",
+        "ui_core.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://instagram.com/*", "https://www.instagram.com/*"],
-      "js": ["social_page_hook.js"],
+      "matches": [
+        "https://instagram.com/*",
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "social_page_hook.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://instagram.com/*", "https://www.instagram.com/*"],
-      "js": ["instagram_core.js", "ui_core.js", "instagram_content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://instagram.com/*",
+        "https://www.instagram.com/*"
+      ],
+      "js": [
+        "instagram_core.js",
+        "ui_core.js",
+        "instagram_content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://rednote.com/*", "https://*.rednote.com/*", "https://*.xiaohongshu.com/*"],
-      "js": ["social_page_hook.js"],
+      "matches": [
+        "https://rednote.com/*",
+        "https://*.rednote.com/*",
+        "https://*.xiaohongshu.com/*"
+      ],
+      "js": [
+        "social_page_hook.js"
+      ],
       "run_at": "document_start",
       "world": "MAIN"
     },
     {
-      "matches": ["https://rednote.com/*", "https://*.rednote.com/*", "https://*.xiaohongshu.com/*"],
-      "js": ["xhs_core.js", "ui_core.js", "xhs_content.js"],
-      "css": ["content.css"],
+      "matches": [
+        "https://rednote.com/*",
+        "https://*.rednote.com/*",
+        "https://*.xiaohongshu.com/*"
+      ],
+      "js": [
+        "xhs_core.js",
+        "ui_core.js",
+        "xhs_content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
       "run_at": "document_start"
     }
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "CAT·LOGUE",
+    "default_title": "Catlogue",
     "default_icon": {
       "16": "assets/icon16.png",
       "32": "assets/icon32.png",
@@ -93,7 +137,10 @@
   "options_page": "options.html",
   "web_accessible_resources": [
     {
-      "resources": ["assets/cat-success.png", "assets/pop.mp3"],
+      "resources": [
+        "assets/cat-success.png",
+        "assets/pop.mp3"
+      ],
       "matches": [
         "https://x.com/*",
         "https://twitter.com/*",
@@ -104,5 +151,6 @@
         "https://*.xiaohongshu.com/*"
       ]
     }
-  ]
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA19lHloL5q0doqltFRxA5Jbpv+mgKlOWk0CDnjyA54HvOkJg/uLT7ORSdBKp+xGiDTx8assaoJg6qaXaOi5xQ6jvuKC/r/FwZ5/nh5fpW5Lj3wgMtf6Z/tyuIZEWHQYPtcuevdO0GzrIbs2LvJAyPiwMAZHBjWFcttc0m+DfkKX3syiQ18cUEGkpahZChgJaKSio7JjDH0SS7/3ZC/JVNrdMNTkXXZ/h3+W8HVQEgzKA6dK1KL5oJCdAoYNnph0l/AN+fgAxOAnKbycqepUc2gy3+TM1hronFr8jTVXUzgLjOiOsdY/WtRyAzwfJls+GIPKZLNYvp7kM13vbSoyX2cQIDAQAB"
 }

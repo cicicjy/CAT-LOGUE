@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.9.12 — 2026-12-13
+
+- Restore the Catlogue save button on X timelines and post detail pages after changes to X's layout.
+- Read images and playable video variants from X's updated post responses.
+- Bring the Catlogue store baseline and Rednote video fix into the source repository. Rednote saves use the selected note's media and exclude comment images.
+
 ## 3.9.7 — 2026-08-30
 
 - Removed the supported-site brand list from public Store copy and first-screen UI text to address the Chrome Web Store Yellow Argon keyword-stuffing rejection.

@@ -1,6 +1,6 @@
 (function (root, factory) {
   const api = factory();
-  root.TwitterEagleCore = api;
+  root.CatlogueCore = api;
   if (typeof module !== "undefined" && module.exports) {
     module.exports = api;
   }
